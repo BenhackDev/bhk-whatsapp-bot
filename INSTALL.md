@@ -22,7 +22,7 @@ Instalación detallada para **Windows**, **Linux**, **macOS** y **Termux (Androi
 
 | Requisito | Mínimo | Para qué |
 |---|---|---|
-| Node.js | ≥ 18 | Runtime del bot |
+| Node.js | ≥ 20 | Runtime del bot |
 | ffmpeg | Cualquiera reciente | Solo comando `.voz` |
 | yt-dlp | Cualquiera reciente | Solo comandos `.tiktok` / `.tk` |
 | MySQL | Opcional | Solo registro de usuarios/uso |
@@ -30,7 +30,7 @@ Instalación detallada para **Windows**, **Linux**, **macOS** y **Termux (Androi
 **Verifica tu Node.js:**
 
 ```bash
-node --version   # debe ser >= 18
+node --version   # debe ser >= 20
 npm --version    # debe ser >= 9
 ```
 
@@ -107,7 +107,7 @@ npm start
 
 ## 3. Instalación en Linux (Ubuntu/Debian)
 
-### 3.1 Instalar Node.js ≥ 18
+### 3.1 Instalar Node.js ≥ 20
 
 ```bash
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -

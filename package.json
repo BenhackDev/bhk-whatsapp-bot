@@ -32,7 +32,7 @@
     "url": "https://www.youtube.com/@Tutos_benhack"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "repository": {
     "type": "git",
@@ -49,10 +49,11 @@
   "dependencies": {
     "@distube/ytdl-core": "^4.16.12",
     "@google/genai": "^1.8.1",
-    "@whiskeysockets/baileys": "^6.7.24",
+    "@whiskeysockets/baileys": "^7.0.0-rc14",
     "axios": "^1.7.9",
     "dotenv": "^16.4.7",
     "mysql2": "^3.12.0",
+    "node-webpmux": "^3.2.1",
     "qrcode-terminal": "^0.12.0"
   }
 }

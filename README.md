@@ -2,7 +2,7 @@
 
 <!-- BANNER -->
 <img src="https://img.shields.io/badge/Estado-En%20Desarrollo-FF6B35?style=for-the-badge" alt="Estado"/>
-<img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js"/>
+<img src="https://img.shields.io/badge/Node.js-%3E%3D20-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js"/>
 <img src="https://img.shields.io/badge/Licencia-MIT-22D3EE?style=for-the-badge" alt="Licencia"/>
 <img src="https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp"/>
 
@@ -84,7 +84,7 @@ Es un proyecto **Open Source**, creado para la comunidad, y el protagonista de u
 
 | Tecnología | Uso |
 |---|---|
-| [Node.js](https://nodejs.org) ≥ 18 | Runtime del bot |
+| [Node.js](https://nodejs.org) ≥ 20 | Runtime del bot |
 | [Baileys](https://github.com/WhiskeySockets/Baileys) | Conexión con WhatsApp (sin navegador) |
 | [Google Gemini API](https://ai.google.dev) | Chat IA y generación de imágenes |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Descarga de videos de TikTok |
@@ -130,7 +130,7 @@ Flujo del mensaje: `mensaje → parseCommand() → routeCommand() → comando �
 
 | Requisito | Versión mínima | Nota |
 |---|---|---|
-| [Node.js](https://nodejs.org) | ≥ 18 | Probado en Node 20 y 22 |
+| [Node.js](https://nodejs.org) | ≥ 20 | Probado en Node 20 y 22 |
 | npm | ≥ 9 | Incluido con Node.js |
 | [ffmpeg](https://ffmpeg.org/download.html) | Actual | Necesario para `.voz` y `.s` (stickers) |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp/releases) | Actual | Necesario solo para `.tiktok` |
@@ -167,7 +167,7 @@ npm install
 <details>
 <summary><b>🪟 Windows</b></summary>
 
-1. **Instala Node.js ≥ 18:** descarga el instalador desde [nodejs.org](https://nodejs.org)
+1. **Instala Node.js ≥ 20:** descarga el instalador desde [nodejs.org](https://nodejs.org)
 2. **Clona el repositorio e instala dependencias:**
 
    ```bash
@@ -202,7 +202,7 @@ npm install
 <details>
 <summary><b>🐧 Linux / macOS</b></summary>
 
-1. **Instala Node.js ≥ 18:**
+1. **Instala Node.js ≥ 20:**
    - **Debian/Ubuntu:** `curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt install -y nodejs`
    - **macOS:** `brew install node`
 
@@ -281,7 +281,7 @@ npm install
 <details>
 <summary><b>☁️ VPS / Docker</b></summary>
 
-1. **Instala Node.js ≥ 18** (`apt install -y nodejs` o con [nvm](https://github.com/nvm-sh/nvm)) y **git**
+1. **Instala Node.js ≥ 20** (`apt install -y nodejs` o con [nvm](https://github.com/nvm-sh/nvm)) y **git**
 2. **Clona e instala:**
 
    ```bash

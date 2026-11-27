@@ -196,6 +196,18 @@ class BaileysAdapter {
         };
     }
 
+    async sendReaction(chatId, emoji, key) {
+        if (!this.sock || !key) return;
+        await this.sock.sendMessage(toBaileysJid(chatId), {
+            react: { text: emoji, key }
+        });
+    }
+
+    /** Socket crudo de Baileys (para funciones nativas como .sts). */
+    getSocket() {
+        return this.sock;
+    }
+
     getMyId() {
         if (!this.sock || !this.sock.user || !this.sock.user.id) return null;
         const userJid = this.sock.user.id.includes(':')

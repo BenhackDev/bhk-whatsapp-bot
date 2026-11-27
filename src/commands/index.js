@@ -7,6 +7,7 @@ const { processTikTokCommand } = require('./tiktok');
 const { processYouTubeCommand } = require('./youtube');
 const { showCreatorInfo } = require('./creator');
 const { processStickerCommand } = require('./sticker');
+const { processStickerSonidoCommand } = require('./stickerSonido');
 const { showStatus } = require('./status');
 const { error } = require('../config/branding');
 const { tryAcquireHeavy } = require('../utils/rateLimiter');
@@ -22,7 +23,8 @@ const HEAVY_COMMANDS = new Set([
     'voz',
     'tiktok', 'tk',
     'yt',
-    's', 'st', 'sticker'
+    's', 'st', 'sticker',
+    'sts', 'sta', 'stickersonido'
 ]);
 
 async function dispatchCommand(parsed, message, client) {
@@ -68,6 +70,12 @@ async function dispatchCommand(parsed, message, client) {
 
         case 'yt':
             await processYouTubeCommand(client, message);
+            break;
+
+        case 'sts':
+        case 'sta':
+        case 'stickersonido':
+            await processStickerSonidoCommand(client, message);
             break;
 
         case 's':
