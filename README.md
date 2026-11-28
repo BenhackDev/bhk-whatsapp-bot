@@ -68,6 +68,7 @@ Es un proyecto **Open Source**, creado para la comunidad, y el protagonista de u
 | `🎬 .yt <url>` | **Descarga videos de YouTube** en 360p (máx. 10 min / 50 MB) |
 | `🗣️ .voz <texto>` | Convierte texto a **voz** (nota de audio) con ElevenLabs o TTS de Google |
 | `✨ .s <adjunto>` / `.st <nombre> <autor>` | Convierte una imagen, GIF o video en **sticker** |
+| `🔊 .sts` / `.sta` | Sticker **con sonido** desde video o foto (un solo mensaje) |
 | `👥 .tagall` | Menciona a **todos los miembros** de un grupo (solo admins) |
 | `📋 .menu` / `.ayuda` | Muestra el menú interactivo del bot |
 | `👑 .creador` / `.owner` / `.redes` | Conoce al **creador** y sus redes sociales |
@@ -378,8 +379,10 @@ Cuando el bot conecta:
 | `.img` | Generar imagen con IA | `.img un gato volador en una ciudad cyberpunk` |
 | `.editar` / `.img-ia` | Editar imagen adjunta | `.editar haz esto más colorido` + foto |
 | `.tiktok` / `.tk` | Descargar video de TikTok | `.tk https://vm.tiktok.com/ABCDEF/` |
+| `.yt` | Descargar video de YouTube (máx. 10 min) | `.yt https://youtu.be/VIDEO` |
 | `.voz` | Texto a voz (nota de audio) | `.voz Hola comunidad, esto es BHK` |
 | `.s` / `.st` / `.sticker` | Imagen, GIF o video a sticker | `.st Gatos Ben` (respondiendo a un archivo) |
+| `.sts` / `.sta` / `.stickersonido` | Sticker **con sonido** desde video o foto | `.sts` (adjunto o citando el video) |
 | `.tagall` | Mencionar a todos en el grupo (solo admins) | `.tagall` |
 | `.menu` / `.ayuda` | Ver menú del bot | `.menu` |
 | `.creador` / `.owner` / `.redes` | Ver al creador y sus redes | `.creador` |
