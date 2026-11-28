@@ -18,6 +18,7 @@ La visión de **BHK WhatsApp Bot**: convertirse en el bot de WhatsApp Open Sourc
 | Generación de imágenes (`.img`) y edición con IA (`.img-ia`) | ✅ |
 | Descarga de TikTok (`.tiktok` / `.tk`) | ✅ |
 | Texto a voz (`.voz`) con fallback gratuito | ✅ |
+| Stickers con sonido nativo (`.sts` / `.sta`) | ✅ |
 | Tag de todos en grupos (`.tagall`) | ✅ |
 | Menú interactivo (`.menu` / `.ayuda`) | ✅ |
 | MySQL opcional (usuarios + uso) | ✅ |
@@ -35,6 +36,7 @@ La visión de **BHK WhatsApp Bot**: convertirse en el bot de WhatsApp Open Sourc
 - [ ] **Multisesión**: soporte de varios bots/números desde un solo proyecto (`SESSION_NAME` + instancias)
 - [ ] **Límite de caracteres**: trunca respuestas largas de Gemini por grupos para evitar el corte de WhatsApp
 - [ ] **Comando `.ping`** con latencia, para validar estado del bot
+- [ ] **Stickers con audio de IA**: `.ia-sticker <texto>` — Gemini genera el guion, el TTS lo convierte en voz y se envía como sticker con sonido
 - [ ] **Comandos `.sticker`** (imagen → sticker)
 - [ ] **Modo solo-admins**: restringe comandos pesados en grupos
 

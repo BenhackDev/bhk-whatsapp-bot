@@ -5,6 +5,9 @@
 <img src="https://img.shields.io/badge/Node.js-%3E%3D20-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js"/>
 <img src="https://img.shields.io/badge/Licencia-MIT-22D3EE?style=for-the-badge" alt="Licencia"/>
 <img src="https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp"/>
+<img src="https://img.shields.io/badge/Baileys-7.0-1F6FEB?style=for-the-badge" alt="Baileys"/>
+<img src="https://img.shields.io/github/stars/BenhackDev/bhk-whatsapp-bot?style=for-the-badge&logo=github&label=Estrellas&color=yellow" alt="Estrellas"/>
+<img src="https://img.shields.io/github/forks/BenhackDev/bhk-whatsapp-bot?style=for-the-badge&logo=github&label=Forks&color=blue" alt="Forks"/>
 
 ```
 ╔══════════════════════════════════════════════╗
@@ -80,6 +83,37 @@ Es un proyecto **Open Source**, creado para la comunidad, y el protagonista de u
 - ✅ **Sesión persistente** — escaneas el QR una sola vez
 - ✅ **Estructura modular** profesional: comandos, eventos, servicios y utilidades separados
 - ✅ **Listo para escalar**: cada comando vive en su propio archivo
+
+## 🔊 Stickers con audio (nuevo)
+
+El bot crea el sticker **y** su audio en un **solo mensaje** (no dos burbujas separadas), usando el campo nativo `audioStickerMessage` de WhatsApp.
+
+| Lo que envías | Qué haces | Resultado |
+|---|---|---|
+| Video **con sonido** | Respondes al video con `.sts` | Sticker animado **con su audio** |
+| Foto + **nota de voz** | Envías la foto y luego la nota de voz | Sticker fijo con esa voz |
+| Video **sin sonido** | `.sts` | Sticker animado **mudo** |
+
+**Ejemplo:**
+
+```
+[Video de 5 s con música]
+.sts
+
+→ 🔊 Sticker animado con la música del video
+```
+
+**Cómo usarlo:**
+
+1. Envía el video, o **cita** uno que ya esté en el chat, y responde con `.sts`.
+2. Reacciones del bot: ✅ recibido · ⏳ procesando · 🔊 enviado con sonido.
+3. Personaliza el paquete: `.sts <nombre> <autor>` (o el alias que tengas guardado).
+
+**Requisitos:**
+
+- **ffmpeg** instalado (`pkg install ffmpeg` en Termux).
+- El video se **recorta a los primeros 10 segundos** (límite de WhatsApp) y el audio se convierte a Opus.
+- Para la foto + nota de voz tienes **2 minutos** para mandar la nota después de la foto.
 
 ## 🛠️ Tecnologías utilizadas
 
@@ -476,7 +510,8 @@ bhk-whatsapp-bot/
 |---|---|---|
 | **v1.0** | ✅ Actual | Comandos base: IA, imágenes, TikTok, voz, tagall, menú |
 | **v1.1** | 🔜 | Aliases de usuario, estadísticas, multisesión, reinicio automático |
-| **v1.2** | 🔜 | Más herramientas: stickers, YouTube, Instagram, traductor |
+| **v1.2** | 🔜 | **Stickers con audio de IA** (texto → Gemini + TTS → sticker) |
+| **v1.3** | 🔜 | Más herramientas: YouTube, Instagram, traductor |
 | **v2.0** | 🔮 | Panel web de administración, plugins, multi-idioma |
 
 📋 **Ver el plan completo:** [ROADMAP.md](ROADMAP.md)
