@@ -25,17 +25,20 @@ nano .env            # pon tu GEMINI_API_KEY
 npm start            # escanea el QR
 ```
 
-## Base de datos MySQL (opcional)
+## Base de datos local (SQLite)
 
-En Termux MariaDB no se autoinicia ni tiene contraseña de root:
+No hay que instalar nada: el bot crea `data/bhk.db` al arrancar con la base
+que incluye Node (`node:sqlite`).
 
 ```bash
-pkg install -y mariadb   # ya inicializa los datos
-mariadbd &               # en cada uso (si ves ECONNREFUSED:3306, vuelve a lanzarlo)
-mysql -u root < schema.sql
+node --version     # 22.5+ (24+ recomendado)
 ```
 
-> Si da `bash: schema.sql: No such file or directory`, tu clon está desactualizado: `git pull origin main`.
+En Node 22.5 – 23.3 arranca con `node --experimental-sqlite bhk-bot.js`; en
+Node 24+ basta `npm start`.
+
+> `data/` está en `.gitignore`: copia esa carpeta (con el bot detenido) para
+> conservar usuarios, grupos y activaciones al cambiar de dispositivo.
 
 ## Puntos clave
 

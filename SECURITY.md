@@ -39,7 +39,8 @@ Estos datos son privados y su filtración compromete tu cuenta, la de tus usuari
 |---|---|---|
 | `GEMINI_API_KEY` | `.env` | Alguien consume tu cuota de IA (coste económico) |
 | `ELEVENLABS_API_KEY` | `.env` | Alguien usa tu cuota de TTS (coste económico) |
-| Credenciales MySQL (`DB_USER`, `DB_PASSWORD`) | `.env` | Acceso a tu base de datos |
+| `data/bhk.db` | `data/` (ignorada por git) | Números y grupos registrados, activaciones y uso |
+| `ACTIVATION_CODE` | `.env` | Cualquiera podría activarse en el bot |
 
 > ⚠️ Si accidentalmente publicas una API key, **revócala de inmediato** en el panel del proveedor y genera una nueva. Asume que es comprometida.
 

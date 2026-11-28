@@ -75,17 +75,14 @@ Guía completa: [TERMUX.md](../TERMUX.md#11-mantener-el-bot-activo)
 - Para mantener la sesión vinculada entre servidores, **copia la carpeta `session/`** (contiene los archivos JSON de autenticación)
 - La reconexión automática (backoff 1s → 30s) viene incluida en el adaptador; el bot no se cae por cortes de red
 
-## MySQL en el servidor
+## Base de datos en el servidor
 
-```bash
-sudo apt install mysql-server
-sudo mysql -e "CREATE DATABASE IF NOT EXISTS bhk_bot;"
-sudo mysql -e "CREATE USER IF NOT EXISTS 'bot'@'localhost' IDENTIFIED BY 'TU_CONTRASEÑA_FUERTE';"
-sudo mysql -e "GRANT ALL PRIVILEGES ON bhk_bot.* TO 'bot'@'localhost';"
-sudo mysql -e "FLUSH PRIVILEGES;"
-```
+No hay que instalar nada: el bot usa SQLite (`node:sqlite`) y guarda todo en
+`data/bhk.db`. Necesita **Node 22.5+** (24+ recomendado).
 
-Y en `.env`: `DB_USER=bot`, `DB_PASSWORD=TU_CONTRASEÑA_FUERTE`.
+- Haz copia de seguridad del archivo `data/bhk.db` (y sus `-wal`/`-shm` si el bot está corriendo).
+- Esa carpeta está en `.gitignore`: nunca se sube al repositorio.
+- `ACCESO=activado` limita el bot a los números y grupos que actives.
 
 ## Actualización del bot
 

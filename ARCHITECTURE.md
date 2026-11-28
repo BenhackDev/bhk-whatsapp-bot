@@ -26,7 +26,7 @@ El bot está construido sobre **Baileys** a través de un **puerto propio** (`sr
 | Entrada | `bhk-bot.js` | Crear el cliente, conectar eventos, arrancar |
 | Eventos | `src/events/` | Reaccionar a lo que pasa en WhatsApp (QR, mensajes, desconexión...) |
 | Comandos | `src/commands/` | Lógica de cada comando (`.ia`, `.img`, `.voz`...) |
-| Servicios | `src/services/` | Acceso a datos (MySQL) y lógica reutilizable |
+| Servicios | `src/services/` | Acceso a datos (SQLite local) y lógica reutilizable |
 
 Además: `src/utils/` (helpers puros), `src/config/` (constantes y conexiones) y `scripts/` (herramientas de desarrollo).
 
@@ -46,8 +46,8 @@ package.json               → dependencias y scripts (start, dev, check)
 
 src/
 ├── config/
-│   ├── constants.js       → PREFIXES, SESSION_NAME
-│   └── database.js        → pool de conexiones MySQL + initializeDatabase() (crea tablas)
+│   ├── constants.js       → PREFIXES, SESSION_NAME, ACCESO, OWNER_NUMBER
+│   └── database.js        → SQLite local (data/bhk.db) + initializeDatabase() (crea tablas)
 ├── infrastructure/
 │   └── whatsapp/          → 🔌 CAPA DE INFRAESTRUCTURA: ÚNICO lugar que conoce Baileys
 │       ├── client.js      →   puerto propio (interfaz): connect, sendText, sendMedia, onMessage...
@@ -105,7 +105,7 @@ docs/                      → documentación de la wiki
    └─ client.sendText(message.from, respuesta)
                               ↓
 5. logUsage('ia', userId) (src/services/usageService.js)
-   └─ INSERT en uso_bot (si MySQL está configurado)
+   └─ INSERT en uso_bot (si la base local está disponible)
 ```
 
 ## 4. Cómo agregar un comando
@@ -194,13 +194,13 @@ module.exports = { handleMessageReaction };
 Los servicios encapsulan datos/lógica reutilizable. Ejemplo `src/services/groupService.js`:
 
 ```js
-const { pool } = require('../config/database');
+const db = require('../config/database');
 
 async function countActiveGroups() {
-    const [rows] = await pool.execute(
-        'SELECT COUNT(*) AS total FROM grupos WHERE activo = 1'
+    const row = await db.get(
+        "SELECT COUNT(*) AS total FROM grupos WHERE estado = 'activo'"
     );
-    return rows[0].total;
+    return row ? row.total : 0;
 }
 
 module.exports = { countActiveGroups };
@@ -214,7 +214,7 @@ const { countActiveGroups } = require('../services/groupService');
 const total = await countActiveGroups();
 ```
 
-> ⚠️ Si el servicio usa MySQL, recuerda que la tabla debe crearse en `initializeDatabase()` (`src/config/database.js`) y que **el bot debe funcionar aunque MySQL falle** (degradación elegante).
+> ⚠️ Si el servicio usa la base local, la tabla debe crearse en `initializeDatabase()` (`src/config/database.js`) y **el bot debe funcionar aunque la base falle** (degradación elegante).
 
 ## 7. Cómo agregar una nueva función completa
 

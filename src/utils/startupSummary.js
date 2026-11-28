@@ -3,7 +3,7 @@
  *
  * Muestra el estado real de los servicios que el bot configura:
  *   - WhatsApp
- *   - Base de datos (MySQL)
+ *   - Base de datos local (SQLite)
  *   - IA (Gemini)
  *   - Voz (ElevenLabs / Google TTS)
  *   - Descargas (yt-dlp)
@@ -69,7 +69,7 @@ function buildSummary({ databaseState = 'connecting' } = {}) {
     if (databaseState === 'connected') {
         lines.push(statusLine('🟢', 'Base de datos', 'Conectada'));
     } else if (databaseState === 'unconfigured') {
-        lines.push(statusLine('🟡', 'Base de datos', 'No configurada', 'funciones limitadas'));
+        lines.push(statusLine('🟡', 'Base de datos', 'No disponible', 'sin registro'));
     } else {
         lines.push(statusLine('🟡', 'Base de datos', 'Conectando...'));
     }

@@ -9,6 +9,7 @@ const { showCreatorInfo } = require('./creator');
 const { processStickerCommand } = require('./sticker');
 const { processStickerSonidoCommand } = require('./stickerSonido');
 const { showStatus } = require('./status');
+const { gestionarAcceso } = require('./acceso');
 const { error } = require('../config/branding');
 const { tryAcquireHeavy } = require('../utils/rateLimiter');
 
@@ -87,6 +88,16 @@ async function dispatchCommand(parsed, message, client) {
         case 'status':
         case 'diagnostico':
             await showStatus(client, message);
+            break;
+
+        case 'activar':
+        case 'desactivar':
+        case 'activar-grupo':
+        case 'desactivar-grupo':
+        case 'usuarios':
+        case 'grupos':
+        case 'acceso':
+            await gestionarAcceso(parsed, message, client);
             break;
 
         default:

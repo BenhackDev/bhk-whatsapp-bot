@@ -115,43 +115,30 @@ Guarda con `Ctrl + O`, `Enter`, y sal con `Ctrl + X`.
 > - `silent` → solo errores críticos
 > - `info` → lo importante (por defecto)
 > - `debug` → información para desarrolladores
-> - `trace` → absolutamente todo (incluye logs de Baileys/MySQL)
+> - `trace` → absolutamente todo (incluye logs de Baileys/SQLite)
 
-### Base de datos MySQL (opcional)
+### Base de datos local (SQLite)
 
-El bot registra los **usuarios** y el **uso de comandos** en MySQL. Esos datos son sensibles (IDs y aliases de las personas que te escriben), así que no conviene tener la base solo en el teléfono.
-
-Crea las tablas con el esquema incluido en el proyecto:
-
-```bash
-pkg install -y mariadb                # solo si quieres MySQL local en Termux (ya inicializa los datos)
-mariadbd &                            # arranca el servidor (en cada uso)
-mysql -u root < schema.sql            # crea la base bhk_bot y sus tablas
-```
-
-> ⚠️ En Termux, MariaDB arranca con `root` **sin contraseña** (`mysql -u root`, sin `-p`). El servidor **no se autoinicia**: si ves `ECONNREFUSED 127.0.0.1:3306`, ejecuta de nuevo `mariadbd &`.
->
-> ⚠️ Si da error `bash: schema.sql: No such file or directory`, tu clon está desactualizado: `git pull origin main` y vuelve a intentarlo.
-
-**Opciones, de más a menos recomendada:**
-
-1. **MySQL en tu PC o VPS** — la DB vive en un equipo que no se pierde. Para no exponerla a internet, conéctate desde Termux con un túnel SSH:
-   ```bash
-   ssh -L 3306:localhost:3306 usuario@IP-DE-TU-PC
-   ```
-   y deja `DB_HOST=127.0.0.1` en `.env`.
-2. **MySQL en la nube** — planes gratis: **Aiven** (backups automáticos) o **TiDB Cloud Serverless** (compatible con MySQL, 5 GB gratis). En `.env`: `DB_HOST=...`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`.
-3. **MariaDB local en Termux** — funciona sin internet, pero ⚠️ si pierdes o te roban el teléfono, pierdes los datos. Úsala solo para pruebas.
-
-**Regla de oro:** contraseña larga y aleatoria (nunca `root` sin contraseña), `.env` jamás se sube a GitHub (ya está en `.gitignore`) y nunca expongas el puerto `3306` directo a internet.
-
-**Backups** (guárdalos fuera del teléfono):
+No hay que instalar nada: el bot guarda usuarios, grupos y uso en `data/bhk.db`
+con la base SQLite que incluye Node.js (`node:sqlite`).
 
 ```bash
-mysqldump -u root -p bhk_bot > bhk_bot_$(date +%F).sql
+node --version     # necesitas 22.5+ (24+ recomendado)
 ```
 
-> Si MySQL no está disponible, el bot arranca igual y lo indica brevemente en el resumen inicial (solo se desactiva el registro de usuarios/uso).
+En **Node 22.5 – 23.3** hay que arrancar con el flag:
+
+```bash
+node --experimental-sqlite bhk-bot.js
+```
+
+En **Node 24+** funciona directo con `npm start`.
+
+> ⚠️ `data/` está en `.gitignore`: contiene los números y grupos registrados.
+> Si cambias de teléfono, copia esa carpeta (con el bot detenido) para conservar
+> los usuarios y sus activaciones.
+
+> Si `node:sqlite` no está disponible, el bot arranca igual y lo indica en el resumen inicial (sin registro ni control de acceso).
 
 ## 9. Ejecutar el bot
 
@@ -245,7 +232,7 @@ npm start
 | Error | Causa | Solución |
 |---|---|---|
 | `ECONNREFUSED` o errores de red | Sin conexión estable | Repite `pkg install` / `npm install` |
-| La terminal muestra `Base de datos No configurada` en el resumen | MySQL no está corriendo o credenciales mal | Arranca MySQL con `mariadbd &` (sección 8) o revisa las variables `DB_*` del `.env`. Para ver el detalle técnico usa `LOG_LEVEL=debug` |
+| La terminal muestra `Base de datos No disponible` en el resumen | Node sin `node:sqlite` o `data/` sin permisos | Comprueba `node --version` (22.5+; 24+ recomendado) y la ruta `DB_FILE`. Para el detalle técnico usa `LOG_LEVEL=debug` |
 | `bash: schema.sql: No such file or directory` | Clon desactualizado (falta `schema.sql`) | `git pull origin main` (sección 11) y repite la importación |
 | Pantalla del QR se ve cortada | Terminal pequeña | Rota el teléfono a horizontal o reduce el tamaño de letra |
 | `Termux` se cierra al instalar | Memoria insuficiente | Cierra apps en segundo plano |

@@ -19,8 +19,11 @@ Sí. `.tagall` solo funciona en grupos (y solo para admins). El resto de comando
 
 ## Configuración
 
-**¿El bot funciona sin MySQL?**
-Sí, al 100%. Solo se desactiva el registro de usuarios y de uso. Es la "degradación elegante" del proyecto.
+**¿El bot necesita MySQL?**
+No. Todo se guarda en `data/bhk.db` (SQLite) dentro de tu equipo, sin servidor. Si el archivo no se puede abrir, el bot sigue funcionando sin registro ni control de acceso ("degradación elegante").
+
+**¿Por qué el bot no responde en un grupo?**
+Con `ACCESO=activado` (por defecto) solo responde en grupos activados. Actívalo con `.activar-grupo` desde tu número administrador.
 
 **¿Cómo cambio los prefijos?**
 Edita `PREFIX_LIST` en `.env`. Ejemplo: `PREFIX_LIST=.,!` para usar solo `.` y `!`.

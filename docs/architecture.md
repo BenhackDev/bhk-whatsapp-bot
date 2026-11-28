@@ -9,7 +9,7 @@ Visión técnica del proyecto.
 | Entrada | `bhk-bot.js` | Crea el cliente y arranca |
 | Eventos | `src/events/` | Reacciona a eventos de WhatsApp |
 | Comandos | `src/commands/` | Lógica de cada comando |
-| Servicios | `src/services/` | Datos (MySQL) y lógica reutilizable |
+| Servicios | `src/services/` | Datos (SQLite local) y lógica reutilizable |
 | Utilidades | `src/utils/` | Helpers puros |
 | Config | `src/config/` | Constantes, conexiones |
 

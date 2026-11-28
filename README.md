@@ -79,7 +79,8 @@ Es un proyecto **Open Source**, creado para la comunidad, y el protagonista de u
 **Extras técnicos:**
 - ✅ **Múltiples prefijos** configurables (`. # / $ ! %`)
 - ✅ **Reintentos automáticos** cuando Gemini supera la cuota gratuita
-- ✅ **Registro de usuarios y uso** en MySQL (opcional, degradación elegante sin DB)
+- ✅ **Persistencia local SQLite**: usuarios, grupos y uso en `data/bhk.db`, sin instalar ningún servidor
+- ✅ **Control de acceso**: el bot solo responde a números y grupos activados (`ACCESO` en el `.env`)
 - ✅ **Sesión persistente** — escaneas el QR una sola vez
 - ✅ **Estructura modular** profesional: comandos, eventos, servicios y utilidades separados
 - ✅ **Listo para escalar**: cada comando vive en su propio archivo
@@ -125,7 +126,7 @@ El bot crea el sticker **y** su audio en un **solo mensaje** (no dos burbujas se
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Descarga de videos de TikTok |
 | [ffmpeg](https://ffmpeg.org) | Conversión de audio (MP3 → OGG/Opus) |
 | [ElevenLabs](https://elevenlabs.io) | Texto a voz premium (opcional) |
-| [MySQL](https://www.mysql.com) | Base de datos opcional (usuarios y uso) |
+| [SQLite](https://sqlite.org) (`node:sqlite`) | Base de datos local en `data/bhk.db`, sin servidor |
 | [axios](https://axios-http.com) | Peticiones HTTP a las APIs |
 
 ## 🏗️ Arquitectura
@@ -165,11 +166,11 @@ Flujo del mensaje: `mensaje → parseCommand() → routeCommand() → comando �
 
 | Requisito | Versión mínima | Nota |
 |---|---|---|
-| [Node.js](https://nodejs.org) | ≥ 20 | Probado en Node 20 y 22 |
+| [Node.js](https://nodejs.org) | ≥ 22.5 | Node 24+ recomendado (incluye `node:sqlite`) |
 | npm | ≥ 9 | Incluido con Node.js |
 | [ffmpeg](https://ffmpeg.org/download.html) | Actual | Necesario para `.voz` y `.s` (stickers) |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp/releases) | Actual | Necesario solo para `.tiktok` |
-| MySQL (opcional) | 5.7+ | Solo si quieres registro de usuarios/uso |
+| SQLite | Incluido en Node | Base local automática en `data/bhk.db` |
 
 ## 🖥️ Compatibilidad
 
@@ -353,11 +354,10 @@ Toda la configuración vive en el archivo `.env` (ver [.env.example](.env.exampl
 | `PREFIX_LIST` | ❌ | Prefijos de comandos separados por coma (ej. `.,#` para usar `.` y `#`) | `.` |
 | `SELF_CHAT` | ❌ | `true`: el bot también ejecuta los comandos que escribes desde la **misma cuenta del bot** (funciona en privado, grupos y en "Mensajes contigo") | `true` |
 | `SESSION_NAME` | ❌ | Nombre de la carpeta de sesión | `session-client-one` |
-| `DB_HOST` | ❌ | Host de MySQL | `localhost` |
-| `DB_PORT` | ❌ | Puerto de MySQL | `3306` |
-| `DB_USER` | ❌ | Usuario de MySQL | `root` |
-| `DB_PASSWORD` | ❌ | Contraseña de MySQL | *(vacía)* |
-| `DB_NAME` | ❌ | Nombre de la base de datos | `bhk_bot` |
+| `DB_FILE` | ❌ | Archivo de la base local SQLite | `data/bhk.db` |
+| `ACCESO` | ❌ | `activado`: solo números y grupos activados · `abierto`: responde a cualquiera | `activado` |
+| `OWNER_NUMBER` | ❌ | Números con permisos de administración (separados por coma) | — |
+| `ACTIVATION_CODE` | ❌ | Código para que un usuario se active con `.activar <código>` | — |
 | `ELEVENLABS_API_KEY` | ❌ | Voz premium de ElevenLabs (si está vacía usa Google TTS) | — |
 | `LOG_LEVEL` | ❌ | Nivel de logs: `silent`, `info`, `debug`, `trace` | `info` |
 | `BOT_NAME` | ❌ | Nombre del bot (firma de todos los mensajes) | `BHK-Bot` |
@@ -366,7 +366,7 @@ Toda la configuración vive en el archivo `.env` (ver [.env.example](.env.exampl
 | `CREATOR_TIKTOK` | ❌ | TikTok del creador | `https://www.tiktok.com/@benhackdev` |
 | `CREATOR_GITHUB` | ❌ | GitHub del creador | `https://github.com/tutosbenhack` |
 
-> 💡 Si no configuras MySQL, el bot **funciona igual**: solo se desactivan el registro de usuarios y las estadísticas de uso.
+> 💡 La base es un archivo local (`data/bhk.db`) que se crea solo al arrancar. Si no se puede abrir, el bot **funciona igual**, sin registro ni control de acceso.
 
 ## ▶️ Ejecución
 
@@ -403,7 +403,7 @@ Cuando el bot conecta:
 🚀 BHK-BOT listo para usarse.
 ```
 
-> 💡 El nivel de detalle se controla con `LOG_LEVEL`. En `info` (por defecto) solo ves lo importante; en `debug`/`trace` aparecen los logs técnicos y de librerías (Baileys, MySQL, etc.). Para un arranque totalmente silencioso usa `LOG_LEVEL=silent` (solo errores críticos).
+> 💡 El nivel de detalle se controla con `LOG_LEVEL`. En `info` (por defecto) solo ves lo importante; en `debug`/`trace` aparecen los logs técnicos y de librerías (Baileys, SQLite, etc.). Para un arranque totalmente silencioso usa `LOG_LEVEL=silent` (solo errores críticos).
 
 ## 🧠 Comandos disponibles
 
@@ -418,6 +418,9 @@ Cuando el bot conecta:
 | `.s` / `.st` / `.sticker` | Imagen, GIF o video a sticker | `.st Gatos Ben` (respondiendo a un archivo) |
 | `.sts` / `.sta` / `.stickersonido` | Sticker **con sonido** desde video o foto | `.sts` (adjunto o citando el video) |
 | `.tagall` | Mencionar a todos en el grupo (solo admins) | `.tagall` |
+| `.activar <código>` | Activa tu número con el código (en privado) | `.activar 1234` |
+| `.activar-grupo` / `.desactivar-grupo` | Habilita o deshabilita el bot en el grupo (dueño) | `.activar-grupo` |
+| `.usuarios` / `.grupos` | Ver números y grupos registrados (dueño) | `.usuarios` |
 | `.menu` / `.ayuda` | Ver menú del bot | `.menu` |
 | `.creador` / `.owner` / `.redes` | Ver al creador y sus redes | `.creador` |
 
@@ -457,8 +460,8 @@ bhk-whatsapp-bot/
 ├── .env.example               # Plantilla de configuración
 ├── src/
 │   ├── config/
-│   │   ├── constants.js       # Prefijos y nombre de sesión
-│   │   └── database.js        # Conexión MySQL + creación de tablas
+│   │   ├── constants.js       # Prefijos, sesión y control de acceso
+│   │   └── database.js        # SQLite local (data/bhk.db) + creación de tablas
 │   ├── infrastructure/
 │   │   └── whatsapp/          # 🔌 Puerto de WhatsApp (ÚNICO lugar con Baileys)
 │   │       ├── client.js      #   Interfaz propia: sendText, sendMedia, onMessage...
@@ -518,8 +521,11 @@ bhk-whatsapp-bot/
 
 ## ❓ FAQ
 
-**¿El bot funciona sin MySQL?**
-Sí. Sin base de datos el bot funciona al 100%; solo se desactiva el registro de usuarios y de uso.
+**¿El bot necesita MySQL?**
+No. Todo se guarda en `data/bhk.db` (SQLite) dentro de tu equipo. Si el archivo no se puede abrir, el bot sigue funcionando sin registro ni control de acceso.
+
+**¿Por qué el bot no responde en un grupo o a un número?**
+Con `ACCESO=activado` solo responde a números y grupos activados. Actívalos con `.activar <número>` o `.activar-grupo` desde tu número de administrador (o desde la propia cuenta del bot).
 
 **¿Cuánto cuesta la API de Gemini?**
 Hay un **nivel gratuito** que es suficiente para uso personal. Si lo superas, el bot reintenta automáticamente y te avisa.

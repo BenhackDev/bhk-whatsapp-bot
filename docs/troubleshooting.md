@@ -88,16 +88,16 @@ Espera un minuto (el bot reintenta 2 veces automáticamente) o genera una API ke
 ## Errores de base de datos
 
 ### La terminal muestra `Base de datos No configurada` en el resumen
-El bot arranca igual (solo se desactiva el registro de usuarios/uso). Para activar MySQL:
-1. Instala/levanta MySQL
-2. Crea la base: `CREATE DATABASE bhk_bot;`
-3. Configura `DB_USER` / `DB_PASSWORD` en `.env`
-4. Reinicia el bot (las tablas se crean solas)
+El bot arranca igual (solo se desactiva el registro y el control de acceso).
+La base es un archivo local, así que casi siempre es el motor de Node:
+1. Comprueba `node --version`: necesitas **22.5+** (24+ recomendado).
+2. En Node 22.5 – 23.3 arranca con `node --experimental-sqlite bhk-bot.js`.
+3. Revisa que la carpeta `data/` tenga permisos de escritura.
 
-> 💡 Para ver el detalle técnico de la conexión (errores MySQL, etc.), usa `LOG_LEVEL=debug` en `.env`. En `info` (por defecto) solo se muestra el estado del resumen.
+> 💡 Para ver el detalle técnico usa `LOG_LEVEL=debug` en `.env`.
 
-### `ER_ACCESS_DENIED_ERROR`
-Credenciales incorrectas en `.env`. Verifica `DB_USER`, `DB_PASSWORD` y permisos del usuario.
+### `SQLITE_CANTOPEN` o el bot no guarda usuarios
+La ruta de `DB_FILE` no es escribible. Déjala por defecto (`data/bhk.db`) o apunta a una ruta con permisos.
 
 ## Otros
 

@@ -10,7 +10,7 @@ Esta carpeta `docs/` funciona como wiki del proyecto. Contenido:
 |---|---|
 | [installation.md](installation.md) | Instalación resumida |
 | [architecture.md](architecture.md) | Arquitectura |
-| [database.md](database.md) | Base de datos MySQL |
+| [database.md](database.md) | Base de datos SQLite y control de acceso |
 | [commands.md](commands.md) | Comandos del bot |
 | [events.md](events.md) | Eventos |
 | [deployment.md](deployment.md) | Despliegue 24/7 |

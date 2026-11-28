@@ -31,7 +31,7 @@ Documento técnico interno: cómo funciona el proyecto por dentro, su flujo de e
 | Generación de imágenes | Gemini API (`gemini-2.0-flash-preview-image-generation`) | Comandos `.img` / `.img-ia` |
 | Descarga de videos | `yt-dlp` (binario externo) | Comandos `.tiktok` / `.tk` |
 | Texto a voz | ElevenLabs (premium) / Google TTS (fallback) | Comando `.voz` |
-| Almacenamiento | MySQL (opcional, vía `mysql2/promise`) | Usuarios y uso de comandos |
+| Almacenamiento | SQLite local (vía `node:sqlite`) | Usuarios, grupos y uso de comandos en `data/bhk.db` |
 
 ## 2. Flujo de ejecución
 
@@ -42,7 +42,7 @@ npm start
        ├─ createWhatsAppClient()              → puerto WhatsApp (interfaz propia, Baileys por dentro)
        ├─ registerEvents(client)              → conecta eventos (onQR, onReady, onMessage...)
        └─ start()
-            ├─ await initializeDatabase()     → crea tablas si no existen (MySQL opcional)
+            ├─ await initializeDatabase()     → crea tablas si no existen (SQLite local)
             └─ client.connect()               → conecta WhatsApp (QR o sesión guardada)
 
 Mensaje entrante (evento 'message_create')
@@ -67,7 +67,7 @@ Detalles clave:
 - **`SESSION_NAME`**: cada nombre genera una carpeta distinta en `session/`, es decir, una sesión/QR independiente.
 - **Sin navegador**: la sesión se guarda como archivos JSON en `session/` (auth multi-file de Baileys). No necesita Chrome, Chromium ni Puppeteer.
 - **Reconexión automática**: el adaptador reconecta con backoff (1s → 30s) al caer la conexión; si la sesión se cierra desde el teléfono, borra la sesión y genera un QR nuevo.
-- **Base de datos**: `initializeDatabase()` usa `CREATE TABLE IF NOT EXISTS` — si MySQL no está disponible, **el bot continúa** (degradación elegante).
+- **Base de datos**: `initializeDatabase()` abre `data/bhk.db` y usa `CREATE TABLE IF NOT EXISTS` — si la base no está disponible, **el bot continúa** (degradación elegante).
 
 ## 4. Carga de comandos
 
@@ -118,36 +118,51 @@ function parseCommand(body) {
 
 ## 6. Base de datos
 
-`src/config/database.js` crea un pool de `mysql2/promise`:
+`src/config/database.js` abre un archivo SQLite local con `node:sqlite`:
 
 ```
-DB_HOST / DB_PORT / DB_USER / DB_PASSWORD / DB_NAME  (defaults: localhost:3306, root, bhk_bot)
+DB_FILE  (default: data/bhk.db)  ·  requiere Node 22.5+ (24+ recomendado)
 ```
+
+Expone `all(sql, params)`, `get(sql, params)`, `run(sql, params)` e `isDisponible()`.
+Si el archivo o el motor no están disponibles, el bot arranca igual (degradación elegante).
 
 **Tablas creadas automáticamente al arrancar:**
 
 ```sql
 usuarios (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    id_usuario VARCHAR(50) UNIQUE NOT NULL,   -- ej: 51987654321@c.us
-    alias VARCHAR(50) UNIQUE,                 -- nombre personalizado (sin uso aún)
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_usuario TEXT UNIQUE NOT NULL,          -- ej: 51987654321@c.us
+    alias TEXT UNIQUE,                        -- nombre personalizado (sin uso aún)
+    estado TEXT NOT NULL DEFAULT 'pendiente', -- 'pendiente' | 'activo'
+    activado_por TEXT,
+    activado_en TEXT,
+    created_at TEXT, updated_at TEXT
+)
+
+grupos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_grupo TEXT UNIQUE NOT NULL,            -- ej: 120363...@g.us
+    nombre TEXT,
+    estado TEXT NOT NULL DEFAULT 'pendiente',
+    activado_por TEXT, activado_en TEXT, created_at TEXT
 )
 
 uso_bot (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    id_usuario VARCHAR(50) NOT NULL,
-    comando VARCHAR(50),                      -- ej: 'ia', 'tiktok'
-    created_at TIMESTAMP
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_usuario TEXT NOT NULL,
+    comando TEXT,                             -- ej: 'ia', 'tiktok'
+    created_at TEXT
 )
 ```
 
 **Servicios:**
-- `userService.js`: `getUserById`, `registerUser`, `aliasExists`, `updateAlias`. `registerUser`/`aliasExists`/`updateAlias` están preparados para el comando `.alias` (roadmap v1.1).
+- `userService.js`: `getUserById`, `registrarUsuario`, `activarUsuario`, `desactivarUsuario`, `listarUsuarios`, `aliasExists`, `updateAlias`.
+- `groupService.js`: `registrarGrupo`, `activarGrupo`, `desactivarGrupo`, `listarGrupos`.
+- `accessService.js`: `verificarAcceso(message, parsed)` — compuerta que corre antes del router; `fromMe` y `ACCESO=abierto` siempre pasan.
 - `usageService.js`: `logUsage(comando, userId)` — insert **best-effort** (nunca rompe el flujo si la DB falla).
 
-> 💡 `getUserById` recibe el id tal cual viene del mensaje (`message.author || message.from`, ej. `51...@c.us` o `...@g.us`).
+> 💡 Los IDs se guardan normalizados a `...@c.us` (números) o `...@g.us` (grupos); `accessService.normalizarJid()` quita el sufijo de dispositivo (`:12@`) que usa Baileys.
 
 ## 7. Servicios de IA
 

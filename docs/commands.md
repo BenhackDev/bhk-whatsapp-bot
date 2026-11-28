@@ -1,6 +1,6 @@
 # ⌨️ Comandos
 
-Todos los comandos responden con **cualquier prefijo** configurado en `PREFIX_LIST` (default: `. # / $ ! %`).
+Todos los comandos responden con **cualquier prefijo** configurado en `PREFIX_LIST` (default: `.`).
 
 ## Comandos disponibles
 
@@ -14,6 +14,12 @@ Todos los comandos responden con **cualquier prefijo** configurado en `PREFIX_LI
 | `.voz <texto>` | Texto a voz (nota de audio) | ffmpeg |
 | `.tagall` | Menciona a todos en grupos | Solo administradores |
 | `.s` / `.st <nombre> <autor>` / `.sticker` | Convierte imagen, GIF o video en sticker | ffmpeg |
+| `.sts` / `.sta` | Sticker con sonido desde video o foto | ffmpeg |
+| `.activar <código>` | Activa tu número (solo en privado) | `ACTIVATION_CODE` |
+| `.activar <número>` / `.desactivar <número>` | Activa o desactiva un número | Dueño |
+| `.activar-grupo` / `.desactivar-grupo` | Activa o desactiva el grupo actual | Dueño |
+| `.usuarios` / `.grupos` | Lista los últimos registros con su estado | Dueño |
+| `.acceso` | Modo de acceso, archivo de base y conteos | Dueño |
 
 ## Ejemplos
 
@@ -51,6 +57,12 @@ Todos los comandos responden con **cualquier prefijo** configurado en `PREFIX_LI
 ### `.tagall`
 - Solo funciona en **grupos** y solo para **administradores** del grupo
 - Excluye al propio bot de las menciones
+
+### `.activar` / `.activar-grupo`
+- El bot solo responde a números y grupos **activos** (`ACCESO=activado`, por defecto)
+- Un número pendiente escribe `.activar <código>` en privado (código = `ACTIVATION_CODE`)
+- El dueño (`OWNER_NUMBER` o mensajes `fromMe`) puede activar cualquier número, grupo o ID
+- En grupos no activados el bot permanece **en silencio**
 
 ### `.s` / `.st` / `.sticker`
 - Convierte **imágenes, GIFs y videos** (máx. 10 s y 16 MB) en stickers WebP de 512×512

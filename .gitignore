@@ -6,6 +6,10 @@ node_modules/
 .env.*
 !.env.example
 
+# ===== Base de datos local (SQLite) =====
+# Contiene los números y grupos registrados: no se sube a GitHub.
+data/
+
 # ===== Sesión de WhatsApp =====
 # Contiene cookies y credenciales de tu cuenta. ¡NUNCA subir a GitHub!
 session/

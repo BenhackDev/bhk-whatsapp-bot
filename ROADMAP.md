@@ -21,7 +21,8 @@ La visión de **BHK WhatsApp Bot**: convertirse en el bot de WhatsApp Open Sourc
 | Stickers con sonido nativo (`.sts` / `.sta`) | ✅ |
 | Tag de todos en grupos (`.tagall`) | ✅ |
 | Menú interactivo (`.menu` / `.ayuda`) | ✅ |
-| MySQL opcional (usuarios + uso) | ✅ |
+| Base local SQLite (usuarios, grupos y uso) | ✅ |
+| Control de acceso: activación de usuarios y grupos | ✅ |
 | Documentación completa y CI | ✅ |
 
 ---
@@ -68,10 +69,10 @@ La visión de **BHK WhatsApp Bot**: convertirse en el bot de WhatsApp Open Sourc
 - [ ] **Sistema de plugins**: comandos instalables sin tocar el núcleo
 - [ ] **Middleware/pipeline de mensajes**: filtros, rate-limit, cooldowns
 - [ ] **Soporte multi-idioma del bot** (ES/EN/PT)
-- [ ] **Docker**: `docker-compose up` para desplegar con MySQL incluida
+- [ ] **Docker**: `docker-compose up` con volumen para `data/` (SQLite)
 - [ ] **Tests automatizados**: unit tests + tests de integración
 - [ ] **API REST**: exponer estadísticas y administración vía HTTP
-- [ ] **Integración con bases de datos alternativas** (SQLite para despliegues simples)
+- [ ] **Copia de seguridad automática** de `data/bhk.db`
 
 ## 🤔 Ideas abiertas (por evaluar)
 

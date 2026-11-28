@@ -1,8 +1,9 @@
-const { pool } = require('../config/database');
+const db = require('../config/database');
 
 async function logUsage(command, userId) {
+    if (!db.isDisponible()) return;
     try {
-        await pool.execute(
+        await db.run(
             'INSERT INTO uso_bot (id_usuario, comando) VALUES (?, ?)',
             [userId, command]
         );

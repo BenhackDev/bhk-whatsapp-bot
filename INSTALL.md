@@ -22,15 +22,15 @@ Instalación detallada para **Windows**, **Linux**, **macOS** y **Termux (Androi
 
 | Requisito | Mínimo | Para qué |
 |---|---|---|
-| Node.js | ≥ 20 | Runtime del bot |
+| Node.js | ≥ 22.5 | Runtime del bot (24+ recomendado para `node:sqlite`) |
 | ffmpeg | Cualquiera reciente | Solo comando `.voz` |
 | yt-dlp | Cualquiera reciente | Solo comandos `.tiktok` / `.tk` |
-| MySQL | Opcional | Solo registro de usuarios/uso |
+| SQLite | Incluido en Node | Base local automática (`data/bhk.db`) |
 
 **Verifica tu Node.js:**
 
 ```bash
-node --version   # debe ser >= 20
+node --version   # debe ser >= 22.5 (ideal 24+)
 npm --version    # debe ser >= 9
 ```
 
@@ -224,7 +224,7 @@ Cuando conecta:
 🚀 BHK-BOT listo para usarse.
 ```
 
-> 💡 El detalle de la terminal se controla con `LOG_LEVEL` en `.env`: `silent` (solo errores críticos), `info` (por defecto), `debug` y `trace` (todo, incluidos logs de Baileys/MySQL).
+> 💡 El detalle de la terminal se controla con `LOG_LEVEL` en `.env`: `silent` (solo errores críticos), `info` (por defecto), `debug` y `trace` (todo, incluidos logs de Baileys/SQLite).
 
 Prueba: `📱 .menu` y `💬 .ia Hola` (requiere `GEMINI_API_KEY`).
 

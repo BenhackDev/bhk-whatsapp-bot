@@ -26,10 +26,9 @@ npm start              # escanea el QR con tu WhatsApp
 
 | Requisito | Necesario para |
 |---|---|
-| Node.js ≥ 18 | Todo |
-| Google Chrome | Conexión a WhatsApp Web |
+| Node.js ≥ 22.5 | Todo (incluye `node:sqlite`) |
 | ffmpeg | Comando `.voz` |
 | yt-dlp | Comandos `.tiktok` / `.tk` |
-| MySQL | Opcional (estadísticas y usuarios) |
+| SQLite | Incluido en Node (base local automática) |
 
 > 🚨 **IMPORTANTE:** `session/`, `temp/` y `.env` están en `.gitignore`. Nunca los subas a GitHub.
