@@ -22,6 +22,32 @@ async function getUserById(id_usuario) {
     }
 }
 
+/**
+ * Guarda el perfil del usuario (#reg): nombre, alias y la fecha interna
+ * del registro. El número se crea como 'pendiente' si aún no existía.
+ */
+async function registrarPerfil(id_usuario, { nombre, alias }) {
+    try {
+        await db.run(
+            'INSERT OR IGNORE INTO usuarios (id_usuario, estado) VALUES (?, ?)',
+            [id_usuario, 'pendiente']
+        );
+        await db.run(
+            `UPDATE usuarios
+                SET nombre = ?,
+                    alias = ?,
+                    registrado_en = datetime('now'),
+                    updated_at = datetime('now')
+              WHERE id_usuario = ?`,
+            [nombre, alias, id_usuario]
+        );
+        return await getUserById(id_usuario);
+    } catch (error) {
+        logger.debug('[UserService] registrarPerfil:', error.message);
+        return null;
+    }
+}
+
 /** Registra el número si es la primera vez (sin activarlo). */
 async function registrarUsuario(id_usuario) {
     try {
@@ -121,6 +147,7 @@ module.exports = {
     ESTADOS,
     getUserById,
     registrarUsuario,
+    registrarPerfil,
     // Nombre anterior, mantenido por compatibilidad con la documentación.
     registerUser: registrarUsuario,
     activarUsuario,

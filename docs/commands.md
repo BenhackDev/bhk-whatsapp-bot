@@ -15,9 +15,12 @@ Todos los comandos responden con **cualquier prefijo** configurado en `PREFIX_LI
 | `.tagall` | Menciona a todos en grupos | Solo administradores |
 | `.s` / `.st <nombre> <autor>` / `.sticker` | Convierte imagen, GIF o video en sticker | ffmpeg |
 | `.sts` / `.sta` | Sticker con sonido desde video o foto | ffmpeg |
-| `.activar <código>` | Activa tu número (solo en privado) | `ACTIVATION_CODE` |
+| `#bot on` / `#actibot` | Activa el bot en ese chat o en ese grupo | — |
+| `#bot off` | Apaga el bot en ese chat o grupo | — |
+| `#reg` | Registro con nombre y alias (en privado) | — |
+| `#perfil` | Ficha con nombre, alias, número y fecha de registro | — |
 | `.activar <número>` / `.desactivar <número>` | Activa o desactiva un número | Dueño |
-| `.activar-grupo` / `.desactivar-grupo` | Activa o desactiva el grupo actual | Dueño |
+| `.activar-grupo` / `.desactivar-grupo` | Alternativa por ID de grupo | Dueño |
 | `.usuarios` / `.grupos` | Lista los últimos registros con su estado | Dueño |
 | `.acceso` | Modo de acceso, archivo de base y conteos | Dueño |
 
@@ -58,11 +61,19 @@ Todos los comandos responden con **cualquier prefijo** configurado en `PREFIX_LI
 - Solo funciona en **grupos** y solo para **administradores** del grupo
 - Excluye al propio bot de las menciones
 
-### `.activar` / `.activar-grupo`
+### `#bot on` / `#actibot`
 - El bot solo responde a números y grupos **activos** (`ACCESO=activado`, por defecto)
-- Un número pendiente escribe `.activar <código>` en privado (código = `ACTIVATION_CODE`)
-- El dueño (`OWNER_NUMBER` o mensajes `fromMe`) puede activar cualquier número, grupo o ID
+- En privado, cualquier número pendiente se activa escribiendo `#bot on` (o `#actibot`)
+- En un grupo, `#bot on` solo lo puede usar un administrador (`OWNER_NUMBER` o `fromMe`)
+- `#bot off` apaga ese chat o grupo; `#bot` sin argumentos muestra el estado
 - En grupos no activados el bot permanece **en silencio**
+- `.activar <código>` (`ACTIVATION_CODE`) y `.activar-grupo` siguen funcionando como alternativa
+
+### `#reg` / `#perfil`
+- `#reg` se usa en privado y abre dos pasos: **nombre** (2 a 40 caracteres) y **alias** (2 a 20, único)
+- Al terminar guarda `nombre`, `alias` y la **fecha interna del registro** (`registrado_en`)
+- Responde con la ficha de `#perfil`: nombre, alias, número, fecha y estado
+- Cualquier comando escrito a mitad del flujo cancela el registro; también `cancelar`
 
 ### `.s` / `.st` / `.sticker`
 - Convierte **imágenes, GIFs y videos** (máx. 10 s y 16 MB) en stickers WebP de 512×512

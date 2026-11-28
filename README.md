@@ -357,7 +357,7 @@ Toda la configuración vive en el archivo `.env` (ver [.env.example](.env.exampl
 | `DB_FILE` | ❌ | Archivo de la base local SQLite | `data/bhk.db` |
 | `ACCESO` | ❌ | `activado`: solo números y grupos activados · `abierto`: responde a cualquiera | `activado` |
 | `OWNER_NUMBER` | ❌ | Números con permisos de administración (separados por coma) | — |
-| `ACTIVATION_CODE` | ❌ | Código para que un usuario se active con `.activar <código>` | — |
+| `ACTIVATION_CODE` | ❌ | Código alternativo para `.activar <código>` (ya no hace falta: `#bot on` activa el propio chat) | — |
 | `ELEVENLABS_API_KEY` | ❌ | Voz premium de ElevenLabs (si está vacía usa Google TTS) | — |
 | `LOG_LEVEL` | ❌ | Nivel de logs: `silent`, `info`, `debug`, `trace` | `info` |
 | `BOT_NAME` | ❌ | Nombre del bot (firma de todos los mensajes) | `BHK-Bot` |
@@ -418,8 +418,10 @@ Cuando el bot conecta:
 | `.s` / `.st` / `.sticker` | Imagen, GIF o video a sticker | `.st Gatos Ben` (respondiendo a un archivo) |
 | `.sts` / `.sta` / `.stickersonido` | Sticker **con sonido** desde video o foto | `.sts` (adjunto o citando el video) |
 | `.tagall` | Mencionar a todos en el grupo (solo admins) | `.tagall` |
-| `.activar <código>` | Activa tu número con el código (en privado) | `.activar 1234` |
-| `.activar-grupo` / `.desactivar-grupo` | Habilita o deshabilita el bot en el grupo (dueño) | `.activar-grupo` |
+| `#bot on` / `#actibot` | Activa el bot en ese chat o grupo | `#bot on` |
+| `#bot off` | Apaga el bot en ese chat o grupo | `#bot off` |
+| `#reg` | Registro con nombre y alias (en privado) | `#reg` |
+| `#perfil` | Ficha con tu nombre, alias y fecha de registro | `#perfil` |
 | `.usuarios` / `.grupos` | Ver números y grupos registrados (dueño) | `.usuarios` |
 | `.menu` / `.ayuda` | Ver menú del bot | `.menu` |
 | `.creador` / `.owner` / `.redes` | Ver al creador y sus redes | `.creador` |
@@ -525,7 +527,7 @@ bhk-whatsapp-bot/
 No. Todo se guarda en `data/bhk.db` (SQLite) dentro de tu equipo. Si el archivo no se puede abrir, el bot sigue funcionando sin registro ni control de acceso.
 
 **¿Por qué el bot no responde en un grupo o a un número?**
-Con `ACCESO=activado` solo responde a números y grupos activados. Actívalos con `.activar <número>` o `.activar-grupo` desde tu número de administrador (o desde la propia cuenta del bot).
+Con `ACCESO=activado` solo responde a números y grupos activados. En privado, el número se activa solo escribiendo `#bot on`; en un grupo lo activa un administrador con `#bot on` dentro del grupo (o con `.activar <número>` desde tu número de administrador).
 
 **¿Cuánto cuesta la API de Gemini?**
 Hay un **nivel gratuito** que es suficiente para uso personal. Si lo superas, el bot reintenta automáticamente y te avisa.

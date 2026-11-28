@@ -8,8 +8,9 @@
  *   - Privado           -> solo si el número está activo en la base local
  *   - Sin base local    -> se permite todo (degradación elegante, con aviso)
  *
- * El intento `.activar <código>` se deja pasar para que un usuario pendiente
- * pueda activarse sin intervención del dueño.
+ * Los comandos que permiten activarse o registrarse (#bot on, #actibot, #reg
+ * y el antiguo .activar) se dejan pasar aunque el número esté pendiente, para
+ * que el usuario pueda abrirse paso sin intervención del dueño.
  */
 
 const { ACCESO, OWNER_NUMBERS, CLAVE_ACTIVACION, PREFIXES } = require('../config/constants');
@@ -23,6 +24,9 @@ const AVISO_LIMITE = 500;
 const avisosEnviados = new Map();
 
 const ownersListos = new Set();
+
+/** Comandos que un número pendiente puede usar para activarse o registrarse. */
+const COMANDOS_ACTIVACION = new Set(['bot', 'actibot', 'reg', 'activar']);
 
 /** `51987654321:12@s.whatsapp.net` -> `51987654321@c.us` */
 function normalizarJid(id) {
@@ -121,8 +125,8 @@ async function verificarAcceso(message, parsed = null) {
     const usuario = await getUserById(autorId);
     if (usuario?.estado === 'activo') return { ok: true, motivo: 'activo' };
 
-    // Dejar pasar el intento de activación con el código.
-    if (parsed && parsed.command === 'activar' && parsed.args) {
+    // Dejar pasar los comandos con los que uno se activa o se registra.
+    if (parsed && COMANDOS_ACTIVACION.has(parsed.command)) {
         return { ok: true, motivo: 'intento_activacion', pendiente: true };
     }
 
@@ -140,9 +144,12 @@ async function enviarAvisoSinAcceso(client, message) {
     const texto = [
         '🔐 *Acceso pendiente*',
         '',
-        'Este número no está activado en el bot.',
-        'Pide el código a quien lo administra y escríbelo así:',
-        `*${prefijo}activar TU-CODIGO*`
+        'Este número todavía no está activado en el bot.',
+        '',
+        `Actívalo escribiendo: *#bot on*`,
+        `Registra tu perfil con: *#reg*`,
+        '',
+        `También puedes pedirle a quien administra el bot que escriba *${prefijo}activar TU-NUMERO*.`
     ].join('\n');
 
     try {
@@ -154,6 +161,7 @@ async function enviarAvisoSinAcceso(client, message) {
 
 module.exports = {
     ACCESO,
+    COMANDOS_ACTIVACION,
     CLAVE_ACTIVACION,
     OWNER_NUMBERS,
     normalizarJid,

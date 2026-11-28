@@ -25,7 +25,9 @@ const SCHEMA = `
     CREATE TABLE IF NOT EXISTS usuarios (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         id_usuario TEXT NOT NULL UNIQUE,
+        nombre TEXT,
         alias TEXT UNIQUE,
+        registrado_en TEXT,
         estado TEXT NOT NULL DEFAULT 'pendiente',
         activado_por TEXT,
         activado_en TEXT,
@@ -142,6 +144,8 @@ function ensureColumn(db, table, column, definition) {
 }
 
 function migrate(db) {
+    ensureColumn(db, 'usuarios', 'nombre', 'TEXT');
+    ensureColumn(db, 'usuarios', 'registrado_en', 'TEXT');
     ensureColumn(db, 'usuarios', 'estado', "TEXT NOT NULL DEFAULT 'pendiente'");
     ensureColumn(db, 'usuarios', 'activado_por', 'TEXT');
     ensureColumn(db, 'usuarios', 'activado_en', 'TEXT');

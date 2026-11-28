@@ -28,8 +28,9 @@ async function showMenu(client, message, userId) {
             { icon: '✨', label: '.s', desc: 'Convierte una imagen, GIF o video en sticker (alias: .sticker).' },
             { icon: '🔊', label: '.sts', desc: 'Sticker CON SONIDO desde video/foto/GIF (alias: .sta).' },
             { icon: '👥', label: '.tagall', desc: 'Menciona a todos en el grupo (solo admins).' },
-            { icon: '🔑', label: '.activar', desc: 'Activa tu número con el código (en privado).' },
-            { icon: '🛡️', label: '.activar-grupo', desc: 'Habilita el bot en este grupo (solo el dueño).' },
+            { icon: '🔔', label: '#bot on', desc: 'Activa el bot en este chat o en este grupo (alias: #actibot).' },
+            { icon: '📝', label: '#reg', desc: 'Registra tu nombre y alias (en privado).' },
+            { icon: '👤', label: '#perfil', desc: 'Mira tu ficha y tu fecha de registro.' },
             { icon: '👑', label: '.creador', desc: 'Conoce al creador y sus redes.' },
             { icon: '🧠', label: '.ayuda', desc: 'Aprende a usar el bot a fondo.' }
         ],

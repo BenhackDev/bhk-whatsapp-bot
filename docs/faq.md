@@ -23,7 +23,7 @@ Sí. `.tagall` solo funciona en grupos (y solo para admins). El resto de comando
 No. Todo se guarda en `data/bhk.db` (SQLite) dentro de tu equipo, sin servidor. Si el archivo no se puede abrir, el bot sigue funcionando sin registro ni control de acceso ("degradación elegante").
 
 **¿Por qué el bot no responde en un grupo?**
-Con `ACCESO=activado` (por defecto) solo responde en grupos activados. Actívalo con `.activar-grupo` desde tu número administrador.
+Con `ACCESO=activado` (por defecto) solo responde en grupos activados. Escribe `#bot on` dentro del grupo desde tu número administrador (o `.activar-grupo`). Los grupos no activados quedan en silencio.
 
 **¿Cómo cambio los prefijos?**
 Edita `PREFIX_LIST` en `.env`. Ejemplo: `PREFIX_LIST=.,!` para usar solo `.` y `!`.

@@ -2,6 +2,8 @@
  * acceso.js — Activación de usuarios y grupos.
  *
  * Comandos:
+ *   #bot on / #actibot      activa el chat actual (privado) o el grupo (dueño)
+ *   #bot off                apaga el bot en ese chat o grupo
  *   .activar <código>       (privado) activa tu número con el código del .env
  *   .activar <número>       (admin)  activa un número directamente
  *   .desactivar <número>    (admin)  devuelve el número a "pendiente"
@@ -14,6 +16,7 @@
 
 const { error, success, info, warn } = require('../config/branding');
 const db = require('../config/database');
+const { getGrupoById } = require('../services/groupService');
 const logger = require('../utils/logger');
 const {
     ACCESO,
@@ -165,10 +168,86 @@ async function comandoDesactivarGrupo(parsed, message, client) {
     return respond(client, message, success(`Grupo *${id}* desactivado.`));
 }
 
+const ACCIONES_ON = new Set(['on', 'activar', 'si', 'sí', '1', 'encender', 'abrir']);
+const ACCIONES_OFF = new Set(['off', 'desactivar', 'no', '0', 'apagar', 'cerrar']);
+
+/**
+ * #bot on | #bot off | #bot (estado)
+ * #actibot es un atajo de #bot on.
+ *
+ * En privado cualquiera puede activar su propio chat; en un grupo solo los
+ * administradores, y un grupo no activado sigue en silencio absoluto.
+ */
+async function comandoBot(parsed, message, client) {
+    if (!db.isDisponible()) return respond(client, message, error(SIN_BASE));
+
+    const chatId = normalizarJid(message.from);
+    const enGrupo = esGrupo(chatId);
+    const admin = exigirAdmin(message);
+    const valor = (parsed.args || '').trim().toLowerCase().split(/\s+/)[0];
+
+    if (enGrupo && !admin) {
+        return respond(client, message, error('Solo un administrador puede activar o apagar el bot en este grupo.'));
+    }
+
+    const accion = parsed.command === 'actibot'
+        ? 'on'
+        : ACCIONES_ON.has(valor)
+            ? 'on'
+            : ACCIONES_OFF.has(valor)
+                ? 'off'
+                : null;
+
+    if (!accion) {
+        const actual = enGrupo
+            ? (await getGrupoById(chatId))?.estado
+            : (await getUserById(chatId))?.estado;
+        const encendido = actual === 'activo';
+
+        return respond(client, message, info([
+            `El bot en este ${enGrupo ? 'grupo' : 'chat'} está: *${encendido ? 'ON 🟢' : 'OFF 🟡'}*`,
+            '',
+            'Actívalo con *#bot on*',
+            'Apágalo con *#bot off*'
+        ].join('\n')));
+    }
+
+    if (accion === 'on') {
+        if (enGrupo) {
+            const grupo = await activarGrupo(chatId, { por: admin ? 'admin' : 'bot-on' });
+            if (!grupo) return respond(client, message, error('No se pudo activar el grupo.'));
+            return respond(client, message, success(
+                '🔔 Bot *activado* en este grupo.\nLos comandos ya funcionan aquí.'
+            ));
+        }
+
+        const usuario = await activarUsuario(chatId, { por: 'bot-on' });
+        if (!usuario) return respond(client, message, error('No se pudo activar tu número.'));
+
+        const faltaPerfil = !usuario.nombre || !usuario.alias;
+        return respond(client, message, success([
+            '🔔 Bot *activado* en este chat.',
+            'Escribe *.menu* para ver los comandos.',
+            faltaPerfil ? 'Completa tu ficha con *#reg*.' : 'Mira tu ficha con *#perfil*.'
+        ].join('\n')));
+    }
+
+    if (enGrupo) {
+        const grupo = await desactivarGrupo(chatId, { por: 'admin' });
+        if (!grupo) return respond(client, message, error('Ese grupo no está registrado.'));
+        return respond(client, message, success('🔕 Bot *apagado* en este grupo.\nVolverá a responder con *#bot on*.'));
+    }
+
+    const usuario = await desactivarUsuario(chatId, { por: 'bot-off' });
+    if (!usuario) return respond(client, message, error('No se pudo apagar el bot en este chat.'));
+    return respond(client, message, success('🔕 Bot *apagado* en este chat.\nPuedes volver con *#bot on*.'));
+}
+
 function lineaUsuario(usuario) {
     const icono = usuario.estado === 'activo' ? '🟢' : '🟡';
-    const alias = usuario.alias ? ` (${usuario.alias})` : '';
-    return `${icono} ${usuario.id_usuario}${alias} — ${usuario.estado}`;
+    const etiqueta = usuario.alias ? ` (@${usuario.alias})` : '';
+    const nombre = usuario.nombre ? ` · ${usuario.nombre}` : '';
+    return `${icono} ${usuario.id_usuario}${nombre}${etiqueta} — ${usuario.estado}`;
 }
 
 function lineaGrupo(grupo) {
@@ -237,6 +316,9 @@ async function comandoAcceso(message, client) {
 async function gestionarAcceso(parsed, message, client) {
     try {
         switch (parsed.command) {
+            case 'bot':
+            case 'actibot':
+                return await comandoBot(parsed, message, client);
             case 'activar':
                 return await comandoActivar(parsed, message, client);
             case 'desactivar':

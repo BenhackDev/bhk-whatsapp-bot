@@ -33,7 +33,7 @@ ACCESO=activado
 # Números administradores, separados por coma (solo dígitos)
 OWNER_NUMBER=51987654321
 
-# Código para que un usuario se active solo: .activar TU-CODIGO
+# Código alternativo de activación (opcional: #bot on activa el propio chat)
 ACTIVATION_CODE=
 ```
 
@@ -59,11 +59,15 @@ estado `pendiente`. Así puedes verlos con `.usuarios` / `.grupos` y activarlos.
 
 | Comando | Quién | Qué hace |
 |---|---|---|
-| `.activar <código>` | cualquiera (privado) | Activa su número con `ACTIVATION_CODE` |
+| `#bot on` / `#actibot` | cualquiera (privado) | Activa su número |
+| `#bot on` | admin | Activa el grupo donde se escribe |
+| `#bot off` | cualquiera (privado) / admin | Apaga ese chat o grupo |
+| `#reg` | cualquiera (privado) | Flujo nombre + alias, guarda la fecha interna |
+| `#perfil` | cualquiera (privado) | Ficha del usuario registrado |
+| `.activar <código>` | cualquiera (privado) | Alternativa con `ACTIVATION_CODE` |
 | `.activar <número>` | admin | Activa un número directamente |
 | `.desactivar <número>` | admin | Lo devuelve a `pendiente` |
 | `.activar-grupo` | admin | Activa el grupo actual (o el ID indicado) |
-| `.desactivar-grupo` | admin | Desactiva el grupo actual |
 | `.usuarios` | admin | Últimos 25 números con su estado |
 | `.grupos` | admin | Últimos 25 grupos con su estado |
 | `.acceso` | admin | Modo, archivo y conteos |
@@ -78,11 +82,13 @@ estado `pendiente`. Así puedes verlos con `.usuarios` / `.grupos` y activarlos.
 |---|---|---|
 | `id` | INTEGER PK | ID interno |
 | `id_usuario` | TEXT UNIQUE | Identificador del chat (`51987654321@c.us`) |
-| `alias` | TEXT UNIQUE | Alias opcional (comando `.alias`, roadmap v1.1) |
+| `nombre` | TEXT | Nombre real que escribe el usuario en `#reg` |
+| `alias` | TEXT UNIQUE | Alias elegido en `#reg` (2 a 20 caracteres) |
+| `registrado_en` | TEXT | Fecha interna del `#reg` (la que muestra `#perfil`) |
 | `estado` | TEXT | `pendiente` o `activo` |
-| `activado_por` | TEXT | `owner`, `admin` o `codigo` |
+| `activado_por` | TEXT | `owner`, `admin`, `codigo`, `bot-on` o `bot-off` |
 | `activado_en` | TEXT | Fecha de activación |
-| `created_at` / `updated_at` | TEXT | Fechas de registro y cambio |
+| `created_at` / `updated_at` | TEXT | Fechas de primer contacto y último cambio |
 
 ### `grupos`
 
@@ -106,7 +112,8 @@ estado `pendiente`. Así puedes verlos con `.usuarios` / `.grupos` y activarlos.
 ## Servicios
 
 - `src/config/database.js` — abre el archivo, crea las tablas y expone `all/get/run`
-- `src/services/userService.js` — registro y activación de números
+- `src/services/userService.js` — registro, perfil (`registrarPerfil`) y activación de números
+- `src/commands/registro.js` — flujo `#reg` (nombre → alias) y ficha `#perfil`
 - `src/services/groupService.js` — registro y activación de grupos
 - `src/services/accessService.js` — compuerta de acceso
 - `src/services/usageService.js` — `logUsage(comando, usuario)` (best-effort)

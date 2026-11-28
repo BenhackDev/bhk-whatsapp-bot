@@ -10,6 +10,7 @@ const { processStickerCommand } = require('./sticker');
 const { processStickerSonidoCommand } = require('./stickerSonido');
 const { showStatus } = require('./status');
 const { gestionarAcceso } = require('./acceso');
+const { comandoReg, comandoPerfil } = require('./registro');
 const { error } = require('../config/branding');
 const { tryAcquireHeavy } = require('../utils/rateLimiter');
 
@@ -85,11 +86,21 @@ async function dispatchCommand(parsed, message, client) {
             await processStickerCommand(client, message);
             break;
 
+        case 'reg':
+            await comandoReg(parsed, message, client);
+            break;
+
+        case 'perfil':
+            await comandoPerfil(message, client);
+            break;
+
         case 'status':
         case 'diagnostico':
             await showStatus(client, message);
             break;
 
+        case 'bot':
+        case 'actibot':
         case 'activar':
         case 'desactivar':
         case 'activar-grupo':
@@ -101,6 +112,9 @@ async function dispatchCommand(parsed, message, client) {
             break;
 
         default:
+            // Un "#texto" que no es comando (un hashtag normal) no merece respuesta.
+            if (parsed.prefix === '#') return;
+
             await client.sendText(message.from, error(
                 `Comando "*${parsed.command}*" no reconocido.\n` +
                 `Escribe *${parsed.prefix}menu* para ver los comandos disponibles.`
