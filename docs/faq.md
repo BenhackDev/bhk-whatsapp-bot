@@ -3,7 +3,7 @@
 ## General
 
 **¿Qué es BHK WhatsApp Bot?**
-Un bot de WhatsApp Open Source hecho con Node.js y Baileys (sin navegador), con IA (Gemini), generación de imágenes, descarga de TikTok y texto a voz. Funciona en Windows, Linux, macOS y Termux (Android). Es el proyecto de la serie de YouTube de [Tutos Benhack](https://www.youtube.com/@Tutos_benhack).
+Un bot de WhatsApp Open Source hecho con Node.js y Baileys (sin navegador), con IA (Gemini), generación de imágenes, descarga de TikTok y texto a voz. Funciona en Windows, Linux, macOS y Termux (Android). Es el proyecto de la serie de YouTube de [Tutos Benhack](https://www.youtube.com/@BenhackDev).
 
 **¿Cuánto cuesta?**
 Nada. El proyecto es MIT (gratis, incluso comercial). Las APIs tienen niveles gratuitos:
@@ -79,7 +79,7 @@ El bot imprime en consola con prefijos (`[BOT]`, `[AI]`, `[ERROR VOZ]`...). Con 
 ¡Claro! Documentación, reportes, ideas y difusión también son contribuciones. Mira [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 **¿Dónde aprendo a desarrollar el bot desde cero?**
-En el canal de YouTube: [@Tutos_benhack](https://www.youtube.com/@Tutos_benhack). 🎥
+En el canal de YouTube: [@BenhackDev](https://www.youtube.com/@BenhackDev). 🎥
 
 **¿Tengo que pagar por usarlo comercialmente?**
 No, la licencia MIT lo permite, con atribución. Revisa el [LICENSE](../LICENSE).

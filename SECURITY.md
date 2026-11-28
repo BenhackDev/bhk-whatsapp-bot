@@ -10,7 +10,7 @@ La seguridad es una prioridad en **BHK WhatsApp Bot**. Este documento explica c�
 
 1. Abre un issue **privado** si tu repositorio está en una organización con *Private vulnerability reporting* habilitado, **o**
 2. Contacta directamente al mantenedor a través de:
-   - YouTube: https://www.youtube.com/@Tutos_benhack (mensaje/discord si está disponible)
+   - YouTube: https://www.youtube.com/@BenhackDev (mensaje/discord si está disponible)
    - GitHub: crea un issue con el template de seguridad (si existe) o usa el reporte privado de GitHub
 
 ### Qué incluir en el reporte

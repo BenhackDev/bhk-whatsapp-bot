@@ -16,7 +16,7 @@ Política de seguridad del proyecto. Documento completo: [SECURITY.md](../SECURI
 ## Reportar vulnerabilidades
 
 **No abras issues públicos.** Contacta al mantenedor:
-- [YouTube — Tutos Benhack](https://www.youtube.com/@Tutos_benhack)
+- [YouTube — Tutos Benhack](https://www.youtube.com/@BenhackDev)
 - Reporte privado de GitHub (si está habilitado)
 
 Incluye: tipo de vulnerabilidad, archivos afectados, impacto, pasos para reproducir y versión.

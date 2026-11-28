@@ -267,4 +267,4 @@ git log --oneline                       # historial
 git tag v1.1.0 && git push origin v1.1.0  # marcar versión
 ```
 
-¿Dudas? El [canal de YouTube](https://www.youtube.com/@Tutos_benhack) tiene la serie completa. ¡Nos vemos en la comunidad! 💚
+¿Dudas? El [canal de YouTube](https://www.youtube.com/@BenhackDev) tiene la serie completa. ¡Nos vemos en la comunidad! 💚

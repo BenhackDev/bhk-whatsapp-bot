@@ -34,7 +34,7 @@ Este Código de Conducta aplica tanto dentro de los espacios del proyecto como e
 
 ## Aplicación
 
-Los casos de abuso, acoso u otros comportamientos inaceptables pueden ser reportados poniéndote en contacto con el equipo del proyecto en el canal de [YouTube de Tutos Benhack](https://www.youtube.com/@Tutos_benhack).
+Los casos de abuso, acoso u otros comportamientos inaceptables pueden ser reportados poniéndote en contacto con el equipo del proyecto en el canal de [YouTube de Tutos Benhack](https://www.youtube.com/@BenhackDev).
 
 Todas las quejas serán revisadas e investigadas, y resultarán en una respuesta que se considere necesaria y apropiada a las circunstancias. El equipo del proyecto está obligado a mantener confidencialidad con respecto al reportero de un incidente.
 

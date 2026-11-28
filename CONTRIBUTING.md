@@ -197,6 +197,6 @@ Usa el template de issues. Describe:
 
 <div align="center">
 
-**¿Dudas?** Abre un [issue](https://github.com/BenhackDev/bhk-whatsapp-bot/issues) o escríbeme en [YouTube](https://www.youtube.com/@Tutos_benhack). ¡Estaré encantado de ayudarte!
+**¿Dudas?** Abre un [issue](https://github.com/BenhackDev/bhk-whatsapp-bot/issues) o escríbeme en [YouTube](https://www.youtube.com/@BenhackDev). ¡Estaré encantado de ayudarte!
 
 </div>

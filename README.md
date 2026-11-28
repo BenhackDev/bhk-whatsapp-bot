@@ -25,7 +25,7 @@
 
 ### Bot de WhatsApp con Inteligencia Artificial, imágenes IA, descarga de TikTok, texto a voz y más — 100% Open Source
 
-**Aprende a construir este bot paso a paso en [YouTube](https://www.youtube.com/@Tutos_benhack) 🎥**
+**Aprende a construir este bot paso a paso en [YouTube](https://www.youtube.com/@BenhackDev) 🎥**
 
 [🚀 Instalación](#-instalación) · [📖 Documentación](#-documentación) · [🧠 Comandos](#-comandos-disponibles) · [🛣️ Roadmap](ROADMAP.md) · [🤝 Contribuir](CONTRIBUTING.md)
 
@@ -327,7 +327,7 @@ Toda la configuración vive en el archivo `.env` (ver [.env.example](.env.exampl
 | `LOG_LEVEL` | ❌ | Nivel de logs: `silent`, `info`, `debug`, `trace` | `info` |
 | `BOT_NAME` | ❌ | Nombre del bot (firma de todos los mensajes) | `BHK-Bot` |
 | `CREATOR_NAME` | ❌ | Nombre del creador que aparece en la firma | `Tutos Benhack` |
-| `CREATOR_YOUTUBE` | ❌ | Canal de YouTube del creador | `https://www.youtube.com/@Tutos_benhack` |
+| `CREATOR_YOUTUBE` | ❌ | Canal de YouTube del creador | `https://www.youtube.com/@BenhackDev` |
 | `CREATOR_TIKTOK` | ❌ | TikTok del creador | `https://www.tiktok.com/@benhackdev` |
 | `CREATOR_GITHUB` | ❌ | GitHub del creador | `https://github.com/tutosbenhack` |
 
@@ -551,7 +551,7 @@ Este proyecto está bajo la licencia **MIT** — ver [LICENSE](LICENSE) para má
 
 ## 👑 Créditos
 
-- **Autor:** [Tutos Benhack](https://www.youtube.com/@Tutos_benhack) — crea el proyecto, la serie en YouTube y los tutoriales en TikTok
+- **Autor:** [Tutos Benhack](https://www.youtube.com/@BenhackDev) — crea el proyecto, la serie en YouTube y los tutoriales en TikTok
 - **Comunidad:** cada persona que usa, prueba y contribuye al proyecto 💚
 - **Proyectos que hacen esto posible:** [Baileys](https://github.com/WhiskeySockets/Baileys), [Google Gemini](https://ai.google.dev), [yt-dlp](https://github.com/yt-dlp/yt-dlp), [ffmpeg](https://ffmpeg.org), [ElevenLabs](https://elevenlabs.io)
 
@@ -568,7 +568,7 @@ Este proyecto está bajo la licencia **MIT** — ver [LICENSE](LICENSE) para má
 
 ## ☕ Apoya el proyecto
 
-- Suscríbete y deja tu like en el [canal de YouTube](https://www.youtube.com/@Tutos_benhack) 🔔
+- Suscríbete y deja tu like en el [canal de YouTube](https://www.youtube.com/@BenhackDev) 🔔
 - Sígueme en [TikTok](https://www.tiktok.com/@benhackdev)
 - ⭐ Dale una estrella a este repositorio
 - Comparte el proyecto con tu comunidad
@@ -577,7 +577,7 @@ Este proyecto está bajo la licencia **MIT** — ver [LICENSE](LICENSE) para má
 
 <div align="center">
 
-**BHK WhatsApp Bot** — Hecho con 💚 por [Tutos Benhack](https://www.youtube.com/@Tutos_benhack)
+**BHK WhatsApp Bot** — Hecho con 💚 por [Tutos Benhack](https://www.youtube.com/@BenhackDev)
 
 *Bot de WhatsApp · Bot WhatsApp Node.js · WhatsApp Bot IA · Gemini WhatsApp Bot · AI WhatsApp Bot · Open Source WhatsApp Bot · WhatsApp Automation*
 

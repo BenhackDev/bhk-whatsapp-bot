@@ -275,4 +275,4 @@ Y abre un issue en el repositorio con el contenido de `error.log`.
 - **Vuelve a escanear el QR:** borra la sesión: `rm -rf session/* && npm start`
 - **Actualiza yt-dlp:** `pip install -U yt-dlp` (TikTok cambia y yt-dlp se actualiza seguido)
 
-¿Listo para dominar Termux? 🚀 Mira la serie completa en [YouTube](https://www.youtube.com/@Tutos_benhack).
+¿Listo para dominar Termux? 🚀 Mira la serie completa en [YouTube](https://www.youtube.com/@BenhackDev).

@@ -29,7 +29,7 @@
   "license": "MIT",
   "author": {
     "name": "Tutos Benhack",
-    "url": "https://www.youtube.com/@Tutos_benhack"
+    "url": "https://www.youtube.com/@BenhackDev"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -44,7 +44,7 @@
   "homepage": "https://github.com/BenhackDev/bhk-whatsapp-bot#readme",
   "funding": {
     "type": "other",
-    "url": "https://www.youtube.com/@Tutos_benhack"
+    "url": "https://www.youtube.com/@BenhackDev"
   },
   "dependencies": {
     "@distube/ytdl-core": "^4.16.12",

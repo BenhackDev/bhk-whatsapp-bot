@@ -1,6 +1,6 @@
 # 🗺️ Roadmap — BHK WhatsApp Bot
 
-La visión de **BHK WhatsApp Bot**: convertirse en el bot de WhatsApp Open Source en español más completo, bien documentado y fácil de usar, mientras aprendemos juntos a desarrollarlo en la [serie de YouTube](https://www.youtube.com/@Tutos_benhack).
+La visión de **BHK WhatsApp Bot**: convertirse en el bot de WhatsApp Open Source en español más completo, bien documentado y fácil de usar, mientras aprendemos juntos a desarrollarlo en la [serie de YouTube](https://www.youtube.com/@BenhackDev).
 
 > **Leyenda:** ✅ Listo · 🔜 En desarrollo · 📋 Planificado · 💡 Idea · 🤔 Por evaluar
 
