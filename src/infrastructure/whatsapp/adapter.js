@@ -6,6 +6,9 @@ const logger = require('../../utils/logger');
 const BASE_RECONNECT_DELAY = 1000;
 const MAX_RECONNECT_DELAY = 30000;
 const MESSAGE_CACHE_LIMIT = 500;
+const SENT_CACHE_MS = 30 * 1000;
+const SEEN_CACHE_MS = 30 * 60 * 1000;
+const SEEN_CACHE_LIMIT = 2000;
 
 /**
  * Logger compatible con Baileys. En modo INFO no produce ruido.
@@ -41,6 +44,10 @@ class BaileysAdapter {
         this.callbacks = callbacks;
         this.sock = null;
         this.messageCache = new Map();
+        // BHK-12: ids de lo que envió el bot (para no procesar su propio eco)
+        // y de lo ya procesado (Baileys repite histórico al reconectar).
+        this.sentIds = new Map();
+        this.seenIds = new Map();
         this.reconnectAttempts = 0;
         this.reconnectTimer = null;
         this.stopped = false;
@@ -122,6 +129,44 @@ class BaileysAdapter {
         }, delay);
     }
 
+    /** Guarda el id de un mensaje enviado por el bot para reconocer su eco. */
+    recordSent(result) {
+        const id = result?.key?.id;
+        if (!id) return;
+        const now = Date.now();
+        this.sentIds.set(id, now);
+        for (const [key, ts] of this.sentIds) {
+            if (now - ts > SENT_CACHE_MS) this.sentIds.delete(key);
+        }
+    }
+
+    /** ¿Ese id corresponde a un mensaje que envió el propio bot? */
+    esEcoDelBot(id) {
+        return !!id && this.sentIds.has(id);
+    }
+
+    /** Dedupe: devuelve false si el id ya se procesó hace menos de 30 min. */
+    markSeen(id) {
+        if (!id) return false;
+        const now = Date.now();
+        if (this.seenIds.has(id)) return false;
+        this.seenIds.set(id, now);
+        if (this.seenIds.size > SEEN_CACHE_LIMIT) {
+            for (const [key, ts] of this.seenIds) {
+                if (now - ts > SEEN_CACHE_MS) this.seenIds.delete(key);
+            }
+            if (this.seenIds.size > SEEN_CACHE_LIMIT) {
+                const sobrantes = this.seenIds.size - SEEN_CACHE_LIMIT;
+                let i = 0;
+                for (const key of this.seenIds.keys()) {
+                    if (i++ >= sobrantes) break;
+                    this.seenIds.delete(key);
+                }
+            }
+        }
+        return true;
+    }
+
     cacheMessage(raw) {
         const id = raw.key?.id;
         if (!id) return;
@@ -136,10 +181,11 @@ class BaileysAdapter {
         const mentions = (options.mentions || []).map((m) =>
             m.endsWith('@c.us') ? m.replace('@c.us', '@s.whatsapp.net') : m
         );
-        await this.sock.sendMessage(toBaileysJid(chatId), {
+        const enviado = await this.sock.sendMessage(toBaileysJid(chatId), {
             text,
             mentions
         });
+        this.recordSent(enviado);
     }
 
     async sendMedia(chatId, media, options = {}) {
@@ -181,7 +227,8 @@ class BaileysAdapter {
             msgOptions.mentions = mentions;
         }
 
-        await this.sock.sendMessage(toBaileysJid(chatId), content, msgOptions);
+        const enviado = await this.sock.sendMessage(toBaileysJid(chatId), content, msgOptions);
+        this.recordSent(enviado);
     }
 
     async getGroupMetadata(chatId) {
@@ -198,9 +245,10 @@ class BaileysAdapter {
 
     async sendReaction(chatId, emoji, key) {
         if (!this.sock || !key) return;
-        await this.sock.sendMessage(toBaileysJid(chatId), {
+        const enviado = await this.sock.sendMessage(toBaileysJid(chatId), {
             react: { text: emoji, key }
         });
+        this.recordSent(enviado);
     }
 
     /** Socket crudo de Baileys (para funciones nativas como .sts). */

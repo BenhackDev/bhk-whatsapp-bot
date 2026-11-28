@@ -350,8 +350,8 @@ Toda la configuración vive en el archivo `.env` (ver [.env.example](.env.exampl
 | Variable | Obligatoria | Descripción | Default |
 |---|---|---|---|
 | `GEMINI_API_KEY` | ✅ | Clave de Gemini (chat + imágenes). [Obtener](https://aistudio.google.com/apikey) | — |
-| `PREFIX_LIST` | ❌ | Prefijos de comandos separados por coma | `.,#,/,$,!,%` |
-| `SELF_CHAT` | ❌ | `true`: el bot responde también a comandos que escribes con tu propio número (pruebas en "Mensajes contigo") | `true` |
+| `PREFIX_LIST` | ❌ | Prefijos de comandos separados por coma (ej. `.,#` para usar `.` y `#`) | `.` |
+| `SELF_CHAT` | ❌ | `true`: el bot también ejecuta los comandos que escribes desde la **misma cuenta del bot** (funciona en privado, grupos y en "Mensajes contigo") | `true` |
 | `SESSION_NAME` | ❌ | Nombre de la carpeta de sesión | `session-client-one` |
 | `DB_HOST` | ❌ | Host de MySQL | `localhost` |
 | `DB_PORT` | ❌ | Puerto de MySQL | `3306` |
