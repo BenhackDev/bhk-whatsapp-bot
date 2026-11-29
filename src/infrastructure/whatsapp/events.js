@@ -5,6 +5,7 @@ const {
 } = require('@whiskeysockets/baileys');
 const { BotMedia } = require('./media');
 const { parseCommand } = require('../../utils/commandParser');
+const { tieneFlujoPendiente } = require('../../commands/registro');
 const logger = require('../../utils/logger');
 
 const MEDIA_MESSAGE_TYPES = [
@@ -15,11 +16,36 @@ const MEDIA_MESSAGE_TYPES = [
     'stickerMessage'
 ];
 
-/** ¿El mensaje es del chat que tienes contigo mismo (notas personales)? */
+/** Número (solo dígitos) de un jid, sin sufijo de dispositivo ni dominio. */
+function soloDigitos(jid) {
+    return String(jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
+}
+
+/** Jid del propio bot (número) según el usuario conectado. */
+function jidPropio(sock) {
+    const id = sock?.user?.id;
+    if (!id) return null;
+    return normalizeJid(String(id).replace(/:\d+@/, '@'));
+}
+
+/**
+ * ¿El mensaje es del chat que tienes contigo mismo (notas personales)?
+ *
+ * Se comparan solo los dígitos y se acepta tanto el jid del número como el
+ * `@lid`: WhatsApp puede entregar el chat propio con LID en vez del número y
+ * entonces una comparación exacta de jid fallaba (el texto libre de `#reg` se
+ * descartaba y el flujo no avanzaba).
+ */
 function esChatPropio(raw, sock) {
-    const chatId = normalizeJid(raw.key?.remoteJid);
-    const propio = normalizeJid(String(sock?.user?.id || '').replace(/:\d+@/, '@'));
-    return !!chatId && !!propio && chatId === propio;
+    const chat = normalizeJid(raw.key?.remoteJid);
+    const digitosChat = soloDigitos(chat);
+    if (!digitosChat) return false;
+
+    const mios = [jidPropio(sock), normalizeJid(String(sock?.user?.lid || ''))]
+        .map(soloDigitos)
+        .filter(Boolean);
+
+    return mios.includes(digitosChat);
 }
 
 /**
@@ -34,6 +60,13 @@ function admiteMensajePropio(raw, sock) {
     const texto = extractText(raw).trimStart();
     if (!texto) return hasMedia(raw);
     if (esChatPropio(raw, sock)) return true;
+
+    // Con un #reg abierto el texto libre debe entrar aunque el jid del chat no
+    // se reconozca como propio (LID): es el nombre o el alias del usuario.
+    const chat = normalizeJid(raw.key?.remoteJid);
+    const autor = jidPropio(sock) || chat;
+    if (tieneFlujoPendiente(chat, autor)) return true;
+
     return !!parseCommand(texto) || hasMedia(raw);
 }
 
@@ -78,7 +111,7 @@ function toBotMessage(sock, raw, adapter) {
     // cree que el grupo le habló a sí mismo. El autor es el número del bot
     // (sin el sufijo de dispositivo, p. ej. `519...:12@s.whatsapp.net`).
     const author = propio
-        ? (normalizeJid(String(sock.user?.id || '').replace(/:\d+@/, '@')) || chatId)
+        ? (jidPropio(sock) || chatId)
         : (normalizeJid(key.participant) || chatId);
 
     return {
@@ -146,7 +179,10 @@ function wireEvents(sock, callbacks, adapter) {
                 continue;
             }
 
-            if (raw.key?.fromMe && !admiteMensajePropio(raw, sock)) continue;
+            if (raw.key?.fromMe && !admiteMensajePropio(raw, sock)) {
+                logger.debug('[BOT] Mensaje propio ignorado (no es comando ni chat propio):', raw.key?.remoteJid);
+                continue;
+            }
 
             callbacks.onMessage?.(toBotMessage(sock, raw, adapter));
         }

@@ -27,8 +27,31 @@ const SIN_BASE = '⚠️ La base local (*data/bhk.db*) no está disponible, así
 
 const pendientes = new Map();
 
+function claveDeChat(chatId, autorId) {
+    const chat = normalizarJid(chatId);
+    return `${chat}|${normalizarJid(autorId || chatId) || chat}`;
+}
+
 function clave(message) {
-    return `${normalizarJid(message.from)}|${normalizarJid(message.author || message.from)}`;
+    return claveDeChat(message.from, message.author || message.from);
+}
+
+/**
+ * ¿Hay un #reg abierto en este chat?
+ *
+ * Lo consulta la capa de eventos antes de descartar el texto libre de un
+ * mensaje propio: en Android el jid del chat contigo mismo puede llegar como
+ * `@lid` y no coincidir con el número del bot, así que tras `#reg` el nombre
+ * y el alias deben entrar igualmente.
+ */
+function tieneFlujoPendiente(chatId, autorId) {
+    const estado = pendientes.get(claveDeChat(chatId, autorId));
+    if (!estado) return false;
+    if (estado.expira <= Date.now()) {
+        pendientes.delete(claveDeChat(chatId, autorId));
+        return false;
+    }
+    return true;
 }
 
 function respond(client, message, texto) {
@@ -210,4 +233,4 @@ async function comandoPerfil(message, client) {
     return respond(client, message, tarjetaPerfil(cuerpoPerfil(usuario, id)));
 }
 
-module.exports = { comandoReg, continuarRegistro, comandoPerfil };
+module.exports = { comandoReg, continuarRegistro, comandoPerfil, tieneFlujoPendiente };
