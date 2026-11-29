@@ -33,39 +33,66 @@ const OUTPUT_VIDEO_SECONDS = 5;             // segundos que se exportan al stick
 const FFMPEG_TIMEOUT_MS = 120000;           // kill de seguridad para ffmpeg
 const DOWNLOAD_TIMEOUT_MS = 60000;          // kill de seguridad para descargas
 
-// ===== Detección de ffmpeg/ffprobe (PATH, FFMPEG_PATH o Termux) =====
+// ===== Detección de ffmpeg/ffprobe (PATH, FFMPEG_PATH, PREFIX o Termux) =====
 
-const FFMPEG_CANDIDATES = [
-    process.env.FFMPEG_PATH,
-    'ffmpeg',
-    '/data/data/com.termux/files/usr/bin/ffmpeg'
-].filter(Boolean);
+const PREFIJO_TERMUX = '/data/data/com.termux/files/usr/bin';
 
-const FFPROBE_CANDIDATES = [
-    process.env.FFPROBE_PATH,
-    'ffprobe',
-    '/data/data/com.termux/files/usr/bin/ffprobe'
-].filter(Boolean);
+function candidatosBinario(nombre, variable) {
+    return [...new Set([
+        process.env[variable],
+        nombre,
+        process.env.PREFIX ? path.join(process.env.PREFIX, 'bin', nombre) : null,
+        `${PREFIJO_TERMUX}/${nombre}`,
+        `/usr/bin/${nombre}`,
+        `/usr/local/bin/${nombre}`
+    ].filter(Boolean))];
+}
+
+const FFMPEG_CANDIDATES = candidatosBinario('ffmpeg', 'FFMPEG_PATH');
+const FFPROBE_CANDIDATES = candidatosBinario('ffprobe', 'FFPROBE_PATH');
+
+let ultimoFalloBinario = '';
 
 function detectBinary(candidates) {
     for (const candidate of candidates) {
         try {
             execFileSync(candidate, ['-version'], { timeout: 5000, stdio: 'pipe' });
             return candidate;
-        } catch (e) { /* probar el siguiente */ }
+        } catch (e) {
+            ultimoFalloBinario = `${candidate}: ${e.code || e.message}`; // probar el siguiente
+        }
     }
     return null;
 }
 
-const FFMPEG = detectBinary(FFMPEG_CANDIDATES);
-const FFPROBE = detectBinary(FFPROBE_CANDIDATES);
+let FFMPEG = detectBinary(FFMPEG_CANDIDATES);
+let FFPROBE = detectBinary(FFPROBE_CANDIDATES);
 
-registry.setService(
-    'multimedia',
-    FFMPEG ? 'ok' : 'optional',
-    FFMPEG ? '' : 'ffmpeg no encontrado',
-    !FFMPEG
-);
+function reportarMultimedia() {
+    registry.setService(
+        'multimedia',
+        FFMPEG ? 'ok' : 'optional',
+        FFMPEG ? '' : 'ffmpeg no encontrado',
+        !FFMPEG
+    );
+}
+
+reportarMultimedia();
+
+/** Vuelve a buscar ffmpeg (por si se instaló con el bot arrancado). */
+function ffmpegListo() {
+    if (!FFMPEG) {
+        FFMPEG = detectBinary(FFMPEG_CANDIDATES);
+        if (FFMPEG) reportarMultimedia();
+    }
+    if (!FFMPEG) {
+        logger.warn(
+            `[STICKER] ffmpeg no encontrado | PATH=${process.env.PATH || '(vacío)'} `+
+            `| último error: ${ultimoFalloBinario || 'ninguno'}`
+        );
+    }
+    return FFMPEG;
+}
 
 // ===== Utilidades =====
 
@@ -359,10 +386,12 @@ async function processStickerCommand(client, message) {
     const filesToClean = [];
 
     try {
-        if (!FFMPEG) {
+        if (!ffmpegListo()) {
             await message.reply(error(
                 'ffmpeg no está instalado en el servidor.\n' +
-                'Instálalo para usar stickers: *pkg install ffmpeg* (Termux)'
+                'Instálalo para usar stickers: *pkg install ffmpeg* (Termux) ' +
+                'o *sudo apt install ffmpeg* (Linux).\n' +
+                'No hace falta reiniciar el bot: vuelve a enviar el comando.'
             ));
             return;
         }

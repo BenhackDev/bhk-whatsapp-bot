@@ -57,31 +57,55 @@ const VARIANTES = [
 const PAD_FILTER = 'scale=512:512:flags=lanczos,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=#00000000';
 
 // ===== ffmpeg / ffprobe =====
+// La detección se repite al usar el comando: si ffmpeg se instala con el bot
+// ya arrancado (pkg install ffmpeg), no hay que reiniciar para que funcione.
 
-const FFMPEG_CANDIDATES = [
-    process.env.FFMPEG_PATH,
-    'ffmpeg',
-    '/data/data/com.termux/files/usr/bin/ffmpeg'
-].filter(Boolean);
+const PREFIJO_TERMUX = '/data/data/com.termux/files/usr/bin';
 
-const FFPROBE_CANDIDATES = [
-    process.env.FFPROBE_PATH,
-    'ffprobe',
-    '/data/data/com.termux/files/usr/bin/ffprobe'
-].filter(Boolean);
+function candidatosBinario(nombre, variable) {
+    return [...new Set([
+        process.env[variable],
+        nombre,
+        process.env.PREFIX ? path.join(process.env.PREFIX, 'bin', nombre) : null,
+        `${PREFIJO_TERMUX}/${nombre}`,
+        `/usr/bin/${nombre}`,
+        `/usr/local/bin/${nombre}`
+    ].filter(Boolean))];
+}
+
+const FFMPEG_CANDIDATES = candidatosBinario('ffmpeg', 'FFMPEG_PATH');
+const FFPROBE_CANDIDATES = candidatosBinario('ffprobe', 'FFPROBE_PATH');
+
+let ultimoFalloBinario = '';
 
 function detectBinary(candidates) {
     for (const candidate of candidates) {
         try {
             execFileSync(candidate, ['-version'], { timeout: 5000, stdio: 'pipe' });
             return candidate;
-        } catch (e) { /* probar el siguiente */ }
+        } catch (e) {
+            ultimoFalloBinario = `${candidate}: ${e.code || e.message}`; // probar el siguiente
+        }
     }
     return null;
 }
 
-const FFMPEG = detectBinary(FFMPEG_CANDIDATES);
-const FFPROBE = detectBinary(FFPROBE_CANDIDATES);
+let FFMPEG = detectBinary(FFMPEG_CANDIDATES);
+let FFPROBE = detectBinary(FFPROBE_CANDIDATES);
+
+/** Vuelve a buscar ffmpeg/ffprobe y devuelve true si ambos responden. */
+function binariosListos() {
+    if (!FFMPEG) FFMPEG = detectBinary(FFMPEG_CANDIDATES);
+    if (!FFPROBE) FFPROBE = detectBinary(FFPROBE_CANDIDATES);
+    if (!FFMPEG || !FFPROBE) {
+        logger.warn(
+            `[STS] ffmpeg=${FFMPEG || 'no encontrado'} | ffprobe=${FFPROBE || 'no encontrado'} `+
+            `| PATH=${process.env.PATH || '(vacío)'} | último error: ${ultimoFalloBinario || 'ninguno'}`
+        );
+        return false;
+    }
+    return true;
+}
 
 function tempDir() {
     return path.join(__dirname, '..', '..', 'temp');
@@ -731,10 +755,12 @@ async function processStickerSonidoCommand(client, message) {
     const files = [];
 
     try {
-        if (!FFMPEG || !FFPROBE) {
+        if (!binariosListos()) {
             await message.reply(error(
                 'ffmpeg/ffprobe no están instalados en el servidor.\n' +
-                'Instálalos para usar stickers con sonido: *pkg install ffmpeg* (Termux)'
+                'Instálalos para usar stickers con sonido: *pkg install ffmpeg* (Termux) ' +
+                'o *sudo apt install ffmpeg* (Linux).\n' +
+                'No hace falta reiniciar el bot: vuelve a enviar el comando.'
             ));
             return;
         }
