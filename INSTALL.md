@@ -177,14 +177,31 @@ npm start
 
 > 📱 Guía **completa y detallada**: [TERMUX.md](TERMUX.md)
 
+Instalación **desde cero** con el instalador incluido (hace todo en una pasada: Node, dependencias, ffmpeg, verificación):
+
 ```bash
-pkg update && pkg upgrade -y
-pkg install -y git nodejs-lts ffmpeg python
-pip install -U yt-dlp
+# 1. Asegura la caché de apt (Android la borra y apt falla)
+mkdir -p /data/data/com.termux/cache/apt/archives/partial
+
+# 2. Instala git (y python para yt-dlp)
+pkg update -y
+pkg install -y git python
+
+# 3. Clona el proyecto
+cd ~
 git clone https://github.com/BenhackDev/bhk-whatsapp-bot.git
 cd bhk-whatsapp-bot
-cp .env.example .env
-npm install
+
+# 4. Instala y (por defecto) arranca el bot
+bash scripts/install.sh
+```
+
+El script instala Node.js si falta, ejecuta `npm install`, crea `.env` desde `.env.example` (sin sobrescribir uno existente), instala ffmpeg estático y ejecuta `check-ffmpeg.js`, verifica la sintaxis y arranca el bot para escanear el QR.
+
+Para **solo instalar sin arrancar** (y configurar antes):
+
+```bash
+bash scripts/install.sh --no-start
 npm start
 ```
 
@@ -235,6 +252,14 @@ git pull origin main
 npm install
 npm start
 ```
+
+> 💡 Si `git pull` dice *"divergent branches"* (tu copia local tiene commits que el remoto no tiene), sincroniza forzando el remoto (`.env`, `session/` y `data/` están en `.gitignore` y no se borran):
+> ```bash
+> git fetch origin
+> git reset --hard origin/main
+> npm install
+> npm start
+> ```
 
 ---
 

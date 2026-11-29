@@ -41,7 +41,10 @@ Te pedirá permisos de almacenamiento: **permitir**.
 
 ## 3. Actualizar paquetes
 
+Antes de instalar nada, asegura la caché de apt (Android la borra cuando el espacio libre baja y apt falla con `No such file or directory .../partial/`):
+
 ```bash
+mkdir -p /data/data/com.termux/cache/apt/archives/partial
 pkg update && pkg upgrade -y
 ```
 
