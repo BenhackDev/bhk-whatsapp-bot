@@ -51,22 +51,24 @@ function candidatosBinario(nombre, variable) {
 const FFMPEG_CANDIDATES = candidatosBinario('ffmpeg', 'FFMPEG_PATH');
 const FFPROBE_CANDIDATES = candidatosBinario('ffprobe', 'FFPROBE_PATH');
 
-let ultimoFalloBinario = '';
+// Un error por binario: si ffmpeg y ffprobe comparten la variable, el log de
+// "ffmpeg no encontrado" acaba mostrando el fallo de ffprobe y despista.
+const ultimoFallo = { ffmpeg: '', ffprobe: '' };
 
-function detectBinary(candidates) {
+function detectBinary(candidates, etiqueta) {
     for (const candidate of candidates) {
         try {
             execFileSync(candidate, ['-version'], { timeout: 5000, stdio: 'pipe' });
             return candidate;
         } catch (e) {
-            ultimoFalloBinario = `${candidate}: ${e.code || e.message}`; // probar el siguiente
+            ultimoFallo[etiqueta] = `${candidate}: ${e.code || e.message}`; // probar el siguiente
         }
     }
     return null;
 }
 
-let FFMPEG = detectBinary(FFMPEG_CANDIDATES);
-let FFPROBE = detectBinary(FFPROBE_CANDIDATES);
+let FFMPEG = detectBinary(FFMPEG_CANDIDATES, 'ffmpeg');
+let FFPROBE = detectBinary(FFPROBE_CANDIDATES, 'ffprobe');
 
 function reportarMultimedia() {
     registry.setService(
@@ -81,14 +83,14 @@ reportarMultimedia();
 
 /** Vuelve a buscar ffmpeg (por si se instaló con el bot arrancado). */
 function ffmpegListo() {
-    if (!FFMPEG) {
-        FFMPEG = detectBinary(FFMPEG_CANDIDATES);
+        if (!FFMPEG) {
+        FFMPEG = detectBinary(FFMPEG_CANDIDATES, 'ffmpeg');
         if (FFMPEG) reportarMultimedia();
     }
     if (!FFMPEG) {
         logger.warn(
-            `[STICKER] ffmpeg no encontrado | PATH=${process.env.PATH || '(vacío)'} `+
-            `| último error: ${ultimoFalloBinario || 'ninguno'}`
+            `[STICKER] ffmpeg no encontrado | PATH=${process.env.PATH || '(vacío)'} ` +
+            `| último error: ${ultimoFallo.ffmpeg || 'ninguno'}`
         );
     }
     return FFMPEG;

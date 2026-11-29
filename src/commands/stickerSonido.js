@@ -76,35 +76,37 @@ function candidatosBinario(nombre, variable) {
 const FFMPEG_CANDIDATES = candidatosBinario('ffmpeg', 'FFMPEG_PATH');
 const FFPROBE_CANDIDATES = candidatosBinario('ffprobe', 'FFPROBE_PATH');
 
-let ultimoFalloBinario = '';
+// Un error por binario: si ffmpeg y ffprobe comparten la variable, el log de
+// "ffmpeg no encontrado" acaba mostrando el fallo de ffprobe y despista.
+const ultimoFallo = { ffmpeg: '', ffprobe: '' };
 
-function detectBinary(candidates) {
+function detectBinary(candidates, etiqueta) {
     for (const candidate of candidates) {
         try {
             execFileSync(candidate, ['-version'], { timeout: 5000, stdio: 'pipe' });
             return candidate;
         } catch (e) {
-            ultimoFalloBinario = `${candidate}: ${e.code || e.message}`; // probar el siguiente
+            ultimoFallo[etiqueta] = `${candidate}: ${e.code || e.message}`; // probar el siguiente
         }
     }
     return null;
 }
 
-let FFMPEG = detectBinary(FFMPEG_CANDIDATES);
-let FFPROBE = detectBinary(FFPROBE_CANDIDATES);
+let FFMPEG = detectBinary(FFMPEG_CANDIDATES, 'ffmpeg');
+let FFPROBE = detectBinary(FFPROBE_CANDIDATES, 'ffprobe');
 
 /**
  * Vuelve a buscar los binarios y devuelve su ruta (o null).
  * Solo ffmpeg es obligatorio: sin ffprobe se usan duraciones por defecto.
  */
 function resolverBinarios() {
-    if (!FFMPEG) FFMPEG = detectBinary(FFMPEG_CANDIDATES);
-    if (!FFPROBE) FFPROBE = detectBinary(FFPROBE_CANDIDATES);
+    if (!FFMPEG) FFMPEG = detectBinary(FFMPEG_CANDIDATES, 'ffmpeg');
+    if (!FFPROBE) FFPROBE = detectBinary(FFPROBE_CANDIDATES, 'ffprobe');
     if (!FFMPEG) {
         logger.warn(
             `[STS] ffmpeg no encontrado | PATH=${process.env.PATH || '(vacío)'} `+
             `| PREFIX=${process.env.PREFIX || '(sin PREFIX)'} `+
-            `| último error: ${ultimoFalloBinario || 'ninguno'}`
+            `| último error: ${ultimoFallo.ffmpeg || 'ninguno'}`
         );
     } else if (!FFPROBE) {
         logger.warn('[STS] ffprobe no encontrado; se usará ffmpeg sin medir la duración.');
