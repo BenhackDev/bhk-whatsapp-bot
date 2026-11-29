@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node bhk-bot.js",
     "dev": "node bhk-bot.js",
-    "check": "node scripts/check-syntax.js"
+    "check": "node scripts/check-syntax.js",
+    "check:ffmpeg": "node scripts/check-ffmpeg.js"
   },
   "keywords": [
     "whatsapp",

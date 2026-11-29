@@ -93,18 +93,23 @@ function detectBinary(candidates) {
 let FFMPEG = detectBinary(FFMPEG_CANDIDATES);
 let FFPROBE = detectBinary(FFPROBE_CANDIDATES);
 
-/** Vuelve a buscar ffmpeg/ffprobe y devuelve true si ambos responden. */
-function binariosListos() {
+/**
+ * Vuelve a buscar los binarios y devuelve su ruta (o null).
+ * Solo ffmpeg es obligatorio: sin ffprobe se usan duraciones por defecto.
+ */
+function resolverBinarios() {
     if (!FFMPEG) FFMPEG = detectBinary(FFMPEG_CANDIDATES);
     if (!FFPROBE) FFPROBE = detectBinary(FFPROBE_CANDIDATES);
-    if (!FFMPEG || !FFPROBE) {
+    if (!FFMPEG) {
         logger.warn(
-            `[STS] ffmpeg=${FFMPEG || 'no encontrado'} | ffprobe=${FFPROBE || 'no encontrado'} `+
-            `| PATH=${process.env.PATH || '(vacío)'} | último error: ${ultimoFalloBinario || 'ninguno'}`
+            `[STS] ffmpeg no encontrado | PATH=${process.env.PATH || '(vacío)'} `+
+            `| PREFIX=${process.env.PREFIX || '(sin PREFIX)'} `+
+            `| último error: ${ultimoFalloBinario || 'ninguno'}`
         );
-        return false;
+    } else if (!FFPROBE) {
+        logger.warn('[STS] ffprobe no encontrado; se usará ffmpeg sin medir la duración.');
     }
-    return true;
+    return { ffmpeg: FFMPEG, ffprobe: FFPROBE };
 }
 
 function tempDir() {
@@ -141,6 +146,7 @@ function runFfmpeg(args) {
 }
 
 async function probeDuration(filePath) {
+    if (!FFPROBE) return 0;
     const { stdout } = await execFilePromise(
         FFPROBE,
         ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', filePath],
@@ -151,6 +157,7 @@ async function probeDuration(filePath) {
 }
 
 async function tieneAudio(filePath) {
+    if (!FFPROBE) return true; // sin ffprobe se intenta extraer el audio igual
     const { stdout } = await execFilePromise(
         FFPROBE,
         ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', filePath],
@@ -755,11 +762,14 @@ async function processStickerSonidoCommand(client, message) {
     const files = [];
 
     try {
-        if (!binariosListos()) {
+        const binarios = resolverBinarios();
+        if (!binarios.ffmpeg) {
             await message.reply(error(
-                'ffmpeg/ffprobe no están instalados en el servidor.\n' +
-                'Instálalos para usar stickers con sonido: *pkg install ffmpeg* (Termux) ' +
+                'ffmpeg no está instalado en el servidor.\n' +
+                'Instálalo para usar stickers con sonido: *pkg install ffmpeg* (Termux) ' +
                 'o *sudo apt install ffmpeg* (Linux).\n' +
+                'Si ya lo instalaste, ejecuta *node scripts/check-ffmpeg.js* ' +
+                'en la carpeta del bot y envía el resultado.\n' +
                 'No hace falta reiniciar el bot: vuelve a enviar el comando.'
             ));
             return;
@@ -801,7 +811,12 @@ async function processStickerSonidoCommand(client, message) {
 
                 const audioPath = tempFile('ogg');
                 files.push(audioPath);
-                const segundos = await audioAOpus(inputPath, audioPath);
+                let segundos = 0;
+                try {
+                    segundos = await audioAOpus(inputPath, audioPath);
+                } catch (err) {
+                    logger.warn('[STS] No se pudo extraer el audio del video:', err.message);
+                }
 
                 if (segundos > 0) {
                     const oggBuffer = fs.readFileSync(audioPath);
