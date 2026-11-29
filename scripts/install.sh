@@ -87,7 +87,7 @@ else
         exit 1
     fi
     info "Instalando git"
-    instalar_paquete git
+    instalar_paquete git openssh
     if ! command -v git >/dev/null 2>&1; then
         error "No se pudo instalar git. Ejecuta 'pkg install -y git' y reintenta."
         exit 1
@@ -108,6 +108,21 @@ if [ ! -f "$ROOT/package.json" ] || [ ! -f "$ROOT/bhk-bot.js" ]; then
 fi
 
 cd "$ROOT"
+# --- 1b. openssh (dependencias git+ssh como libsignal) ---
+if [ "$ES_TERMUX" -eq 1 ]; then
+    if ! command -v ssh >/dev/null 2>&1; then
+        info "Instalando openssh (necesario para libsignal)"
+        instalar_paquete openssh
+        if ! command -v ssh >/dev/null 2>&1; then
+            aviso "openssh no se pudo instalar; 'npm install' podría fallar con libsignal."
+        else
+            hecho "openssh instalado"
+        fi
+    else
+        hecho "openssh $(ssh -V 2>&1 | head -1)"
+    fi
+fi
+
 hecho "proyecto: $ROOT"
 
 # --- 3. Node.js -----------------------------------------------------------
@@ -142,7 +157,7 @@ fi
 
 # --- 4. Dependencias de npm (dotenv incluido) -----------------------------
 info "Instalando dependencias de npm (dotenv, Baileys, etc.)"
-if ! npm install --no-audit --no-fund; then
+if ! npm install --no-audit --no-fund --allow-git=all; then
     error "npm install falló. Si fue un problema de red, vuelve a ejecutar el script."
     exit 1
 fi

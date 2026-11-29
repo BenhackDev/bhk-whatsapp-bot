@@ -52,10 +52,10 @@ Si pregunta algo, pulsa `Enter` (aceptar). Puede tardar varios minutos.
 
 ## 4. Instalar los paquetes necesarios
 
-Solo necesitas `git` (y `python` para yt-dlp). Node.js y ffmpeg los instala el script del paso 7:
+Necesitas `git`, `openssh` (para la dependencia `libsignal` vía git+ssh) y `python` (para yt-dlp). Node.js y ffmpeg los instala el script del paso 7:
 
 ```bash
-pkg install -y git python
+pkg install -y git openssh python
 ```
 
 Verifica:
@@ -88,7 +88,7 @@ cd bhk-whatsapp-bot
 bash scripts/install.sh
 ```
 
-El script instala Node.js (si falta), las dependencias de npm, crea `.env` desde `.env.example` si no existe y instala ffmpeg (binario estático). Para solo instalar sin arrancar el bot:
+El script instala Node.js (si falta), las dependencias de npm (con `--allow-git=all`, necesario para `libsignal`), crea `.env` desde `.env.example` si no existe y instala ffmpeg (binario estático). Para solo instalar sin arrancar el bot:
 
 ```bash
 bash scripts/install.sh --no-start
@@ -217,7 +217,7 @@ npm start
 ```bash
 cd ~/bhk-whatsapp-bot
 git pull origin main
-npm install
+npm install --allow-git=all
 npm start
 ```
 
@@ -227,7 +227,7 @@ npm start
 cd ~/bhk-whatsapp-bot
 git reset --hard origin/main
 rm -rf node_modules package-lock.json
-npm install
+npm install --allow-git=all
 node -e "console.log(require('./package.json').version)"   # debe imprimir 1.1.0
 npm start
 ```
