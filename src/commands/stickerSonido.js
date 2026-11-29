@@ -147,6 +147,33 @@ function runFfmpeg(args) {
     );
 }
 
+// Algunos builds de ffmpeg (p. ej. los estáticos de johnvansickle para ARM)
+// ya no reconocen `-vsync` (deprecado en favor de `-fps_mode`). Otros
+// (ffmpeg antiguo de apt/Termux) no conocen `-fps_mode`. Se detecta una
+// sola vez por binario para usar la opción disponible (o ninguna).
+let _vsyncCache = { bin: null, args: null };
+function opcionesVsync() {
+    const bin = FFMPEG;
+    if (!bin) return [];
+    if (_vsyncCache.bin === bin && _vsyncCache.args !== null) return _vsyncCache.args;
+    let resultado = [];
+    for (const candidato of [['-vsync', '0'], ['-fps_mode', 'vfr']]) {
+        try {
+            execFileSync(
+                bin,
+                ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=black:s=32x32:d=0.1', ...candidato, '-f', 'null', '-'],
+                { timeout: 5000, stdio: 'pipe' }
+            );
+            resultado = candidato;
+            break;
+        } catch (e) {
+            // probar el siguiente
+        }
+    }
+    _vsyncCache = { bin, args: resultado };
+    return resultado;
+}
+
 async function probeDuration(filePath) {
     if (!FFPROBE) return 0;
     const { stdout } = await execFilePromise(
@@ -212,7 +239,7 @@ async function webpAnimado(inputPath, outputPath, segundos) {
                 '-loop', '0',
                 '-preset', 'default',
                 '-an',
-                '-vsync', '0',
+                ...opcionesVsync(),
                 '-q:v', String(variante.calidad),
                 '-f', 'webp',
                 outputPath
@@ -241,7 +268,7 @@ async function webpQuieto(inputPath, outputPath, segundos) {
             '-loop', '0',
             '-preset', 'default',
             '-an',
-            '-vsync', '0',
+            ...opcionesVsync(),
             '-f', 'webp',
             outputPath
         ]);
