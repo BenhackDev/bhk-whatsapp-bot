@@ -41,7 +41,7 @@ const {
 const SIN_BASE = '⚠️ La base local (*data/bhk.db*) no está disponible. Revisa la terminal: el bot necesita Node 24+ para usar `node:sqlite`.';
 
 function respond(client, message, texto) {
-    return client.sendText(message.from, texto);
+    return client.sendText(message.from, texto, { quoted: message._raw });
 }
 
 function exigirAdmin(message) {

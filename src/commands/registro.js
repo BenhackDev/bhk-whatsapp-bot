@@ -32,7 +32,7 @@ function clave(message) {
 }
 
 function respond(client, message, texto) {
-    return client.sendText(message.from, texto);
+    return client.sendText(message.from, texto, { quoted: message._raw });
 }
 
 function guardar(k, estado) {

@@ -4,7 +4,7 @@ const {
     getContentType
 } = require('@whiskeysockets/baileys');
 const { BotMedia } = require('./media');
-const { PREFIXES } = require('../../config/constants');
+const { parseCommand } = require('../../utils/commandParser');
 const logger = require('../../utils/logger');
 
 const MEDIA_MESSAGE_TYPES = [
@@ -15,16 +15,26 @@ const MEDIA_MESSAGE_TYPES = [
     'stickerMessage'
 ];
 
+/** ¿El mensaje es del chat que tienes contigo mismo (notas personales)? */
+function esChatPropio(raw, sock) {
+    const chatId = normalizeJid(raw.key?.remoteJid);
+    const propio = normalizeJid(String(sock?.user?.id || '').replace(/:\d+@/, '@'));
+    return !!chatId && !!propio && chatId === propio;
+}
+
 /**
- * Un mensaje propio solo entra al pipeline si es un comando (empieza por
- * prefijo) o si trae media. El media es necesario para el flujo de `.sts`
- * (foto y luego nota de voz desde tu propio número); los textos que el bot
- * envía no empiezan por prefijo y se descartan, así que no hay bucle.
+ * Un mensaje propio solo entra al pipeline si es un comando (`parseCommand`
+ * reconoce `.` y también el `#` fijo), si trae media o si llega desde el
+ * chat contigo mismo. El media es necesario para el flujo de `.sts` (foto y
+ * luego nota de voz desde tu propio número); en el chat propio se admite
+ * texto libre porque `#reg` pide nombre y alias sin prefijo. Lo que el bot
+ * envía se descarta por su id (ver `esEcoDelBot`), así que no hay bucle.
  */
-function admiteMensajePropio(raw) {
+function admiteMensajePropio(raw, sock) {
     const texto = extractText(raw).trimStart();
     if (!texto) return hasMedia(raw);
-    return PREFIXES.some((p) => texto.startsWith(p)) || hasMedia(raw);
+    if (esChatPropio(raw, sock)) return true;
+    return !!parseCommand(texto) || hasMedia(raw);
 }
 
 /**
@@ -136,7 +146,7 @@ function wireEvents(sock, callbacks, adapter) {
                 continue;
             }
 
-            if (raw.key?.fromMe && !admiteMensajePropio(raw)) continue;
+            if (raw.key?.fromMe && !admiteMensajePropio(raw, sock)) continue;
 
             callbacks.onMessage?.(toBotMessage(sock, raw, adapter));
         }

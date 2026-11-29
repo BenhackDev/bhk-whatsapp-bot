@@ -118,7 +118,7 @@ async function dispatchCommand(parsed, message, client) {
             await client.sendText(message.from, error(
                 `Comando "*${parsed.command}*" no reconocido.\n` +
                 `Escribe *${parsed.prefix}menu* para ver los comandos disponibles.`
-            ));
+            ), { quoted: message._raw });
     }
 }
 
@@ -133,7 +133,7 @@ async function routeCommand(parsed, message, client) {
             const aviso = gate.reason === 'cooldown'
                 ? `⏳ espera *${Math.ceil((gate.retryAfterMs || 0) / 1000)}s* para volver a usar este comando multimedia.`
                 : '⛔ el bot está procesando otros archivos multimedia en este momento. Inténtalo en unos segundos.';
-            await client.sendText(message.from, aviso);
+            await client.sendText(message.from, aviso, { quoted: message._raw });
             return;
         }
 

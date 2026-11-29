@@ -679,7 +679,7 @@ async function construirYEnviar(client, message, opciones) {
             BotMedia.fromBuffer(oggBuffer, MIME_OPUS, 'audio.ogg'),
             { asVoice: false }
         );
-        await client.sendText(message.from, warn(AVISO_SIN_UNIR));
+        await client.sendText(message.from, warn(AVISO_SIN_UNIR), { quoted: message._raw });
     }
 
     await reaccionar(client, message, '🔊');

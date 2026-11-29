@@ -181,10 +181,15 @@ class BaileysAdapter {
         const mentions = (options.mentions || []).map((m) =>
             m.endsWith('@c.us') ? m.replace('@c.us', '@s.whatsapp.net') : m
         );
-        const enviado = await this.sock.sendMessage(toBaileysJid(chatId), {
-            text,
-            mentions
-        });
+        const msgOptions = {};
+        if (mentions.length > 0) msgOptions.mentions = mentions;
+        // Con `quoted` la respuesta sale citando el mensaje del usuario.
+        if (options.quoted) msgOptions.quoted = options.quoted;
+        const enviado = await this.sock.sendMessage(
+            toBaileysJid(chatId),
+            { text, mentions },
+            msgOptions
+        );
         this.recordSent(enviado);
     }
 

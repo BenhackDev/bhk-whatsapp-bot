@@ -153,7 +153,7 @@ async function enviarAvisoSinAcceso(client, message) {
     ].join('\n');
 
     try {
-        await client.sendText(message.from, texto);
+        await client.sendText(message.from, texto, { quoted: message._raw });
     } catch (error) {
         logger.debug('[Acceso] No se pudo enviar el aviso:', error.message);
     }
