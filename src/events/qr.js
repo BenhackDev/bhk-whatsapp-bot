@@ -1,11 +1,14 @@
 const qrcode = require('qrcode-terminal');
 const logger = require('../utils/logger');
 
-let qrShown = false;
+// Baileys emite un QR nuevo cada ~20 s hasta que lo escaneas. Se imprime cada
+// código distinto (no solo el primero) para que el QR no "desaparezca" si
+// expira o si el bot reconecta con una sesión nueva.
+let ultimoQr = null;
 
 function handleQr(qr) {
-    if (qrShown) return;
-    qrShown = true;
+    if (!qr || qr === ultimoQr) return;
+    ultimoQr = qr;
     logger.info('📱 Esperando escaneo QR...');
     logger.raw('');
     logger.raw('📱 ESCANEA ESTE CÓDIGO QR CON WHATSAPP:');
@@ -16,4 +19,3 @@ function handleQr(qr) {
 }
 
 module.exports = { handleQr };
-

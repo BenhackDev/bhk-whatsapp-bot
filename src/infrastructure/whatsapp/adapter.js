@@ -110,6 +110,32 @@ class BaileysAdapter {
         logger.warn('[BOT] Reinicia el bot (node bhk-bot.js) y escanea un nuevo código QR.');
     }
 
+    /**
+     * Sesión local inválida o incompatible (405/500/411): se borra y se
+     * reconecta para que Baileys emita un QR nuevo sin reiniciar el proceso.
+     */
+    onSessionInvalid() {
+        try {
+            clearSession();
+            logger.warn('[BOT] 🗑️ Sesión local inválida eliminada; se pedirá un QR nuevo.');
+        } catch (e) {
+            logger.warn('[BOT] No se pudo limpiar la sesión:', e.message);
+        }
+        this.stopped = false;
+        this.reconnectAttempts = 0;
+        clearTimeout(this.reconnectTimer);
+        if (this.sock) {
+            this.sock.end(undefined);
+            this.sock = null;
+        }
+        this.reconnectTimer = setTimeout(() => {
+            this.connect().catch((error) => {
+                logger.debug('[BOT] Error al reconectar con sesión nueva:', error.message);
+                this.scheduleReconnect();
+            });
+        }, 1500);
+    }
+
     scheduleReconnect() {
         if (this.stopped) return;
         clearTimeout(this.reconnectTimer);

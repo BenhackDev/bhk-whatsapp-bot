@@ -246,6 +246,7 @@ npm start
 | El bot responde `El paquete está corrompido` | npm cache | `npm cache clean --force && npm install` |
 | `ffmpeg: not found` | ffmpeg no instalado | `bash scripts/install-ffmpeg-termux.sh` |
 | El bot se cierra solo | Android mata el proceso | Usa `tmux` o `nohup` (sección 10) |
+| El QR no sale, solo dice `Desconectado de WhatsApp` | Baileys viejo: WhatsApp rechaza la conexión (código 405) | `npm install @whiskeysockets/baileys@latest && rm -rf session/session-client-one && npm start` |
 | `Sesión expirada` en WhatsApp | WhatsApp cerró la sesión | Borra `session/` y vuelve a escanear el QR |
 | El bot inicia con la versión vieja (`whatsapp-web.js`) o error `Browser was not found ... chrome.exe` | Actualización incompleta | Fuerza la actualización limpia (sección 11) y verifica que `package.json` diga `1.1.0` |
 | `.ia` / `.img` no responden | `GEMINI_API_KEY` no configurada | Agrega `GEMINI_API_KEY=...` al `.env` (sección 8) |

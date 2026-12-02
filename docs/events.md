@@ -6,7 +6,7 @@ Los eventos conectan el bot con el **puerto de WhatsApp** (`src/infrastructure/w
 
 | Método del puerto | Archivo | Comportamiento |
 |---|---|---|
-| `onQR` | `qr.js` | Imprime el código QR en consola (una sola vez por proceso) |
+| `onQR` | `qr.js` | Imprime cada QR nuevo en consola (WhatsApp lo regenera cada ~20 s) |
 | `onReady` | `auth.js` + `ready.js` | Logs de autenticación correcta y "bot listo" |
 | `onAuthFailure` | `auth.js` | Log de fallo de autenticación (sesión cerrada) |
 | `onMessage` | `message.js` | Pipeline principal: parsea y enruta mensajes |

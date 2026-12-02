@@ -8,6 +8,14 @@ const { parseCommand } = require('../../utils/commandParser');
 const { tieneFlujoPendiente } = require('../../commands/registro');
 const logger = require('../../utils/logger');
 
+// Códigos que indican que la sesión local ya no sirve: 405 (WhatsApp rechaza
+// la conexión, p. ej. con un Baileys viejo), badSession y multideviceMismatch.
+const SESION_INVALIDA = new Set([
+    405,
+    DisconnectReason.badSession,
+    DisconnectReason.multideviceMismatch
+]);
+
 const MEDIA_MESSAGE_TYPES = [
     'imageMessage',
     'videoMessage',
@@ -156,6 +164,11 @@ function wireEvents(sock, callbacks, adapter) {
                 callbacks.onAuthFailure?.('Sesión cerrada desde WhatsApp.');
                 // BHK-07: sesión invalidada — limpiar credenciales y NO reconectar.
                 adapter.onLoggedOut?.();
+            } else if (SESION_INVALIDA.has(statusCode)) {
+                // 405/500/411: sesión local inservible. Se borra y se reconecta
+                // para que salga un QR nuevo sin reiniciar el bot.
+                callbacks.onAuthFailure?.(`WhatsApp rechazó la conexión (código ${statusCode}). Se borrará la sesión y se pedirá un QR nuevo.`);
+                adapter.onSessionInvalid?.();
             } else {
                 callbacks.onDisconnect?.(statusCode);
                 adapter.scheduleReconnect();

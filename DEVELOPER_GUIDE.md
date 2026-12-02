@@ -108,13 +108,15 @@ function parseCommand(body) {
 
 | Método del puerto | Handler | Qué hace |
 |---|---|---|
-| `onQR` | `qr.js` | Imprime el QR (solo una vez por proceso) |
+| `onQR` | `qr.js` | Imprime cada QR nuevo (WhatsApp lo regenera cada ~20 s) |
 | `onReady` | `auth.js` + `ready.js` | Logs de autenticación y "bot listo" |
 | `onAuthFailure` | `auth.js` | Log de error (sesión cerrada) |
 | `onMessage` | `message.js` | Pipeline principal de mensajes |
 | `onDisconnect` | `disconnected.js` | Log de desconexión (el adaptador reconecta automáticamente) |
 
-> ⚠️ Los flags `qrShown` / `readyShown` / `authShown` evitan logs duplicados cuando WhatsApp Web emite el evento varias veces (por ejemplo, al regenerar el QR).
+> ⚠️ El QR se imprime cada vez que cambia (no repetido); `readyShown` / `authShown` evitan logs duplicados en `onReady`.
+>
+> Si la conexión se cierra con **405** (Baileys viejo), `badSession` (500) o `multideviceMismatch` (411), el adaptador borra la sesión local y reconecta para pedir un QR nuevo.
 
 ## 6. Base de datos
 

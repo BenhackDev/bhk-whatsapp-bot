@@ -19,10 +19,17 @@ El comando `.ia`, `.img` e `.img-ia` no funcionarán sin la clave.
 3. Agrégala al `.env`: `GEMINI_API_KEY=TU_CLAVE`
 4. Reinicia el bot
 
-### El QR no aparece
-- **¿El puerto de WhatsApp quedó libre?** Cierra otra instancia del bot (WhatsApp solo permite un vínculo a la vez)
-- **¿Ya había sesión?** Borra `session/` y reinicia para forzar QR nuevo
-- **¿Salió una vez y desapareció?** El QR se muestra una sola vez por proceso; reinicia el bot si expiró
+### El QR no aparece (o solo dice "Desconectado de WhatsApp")
+- **Primero actualiza Baileys.** WhatsApp rechaza versiones viejas con el código **405** y el bot se queda reconectando sin mostrar el QR:
+  ```bash
+  npm install @whiskeysockets/baileys@latest
+  rm -rf session/session-client-one    # Windows: Remove-Item session\session-client-one -Recurse
+  npm start
+  ```
+  Escanea el QR nuevo: el bot es el número con el que escaneas.
+- **¿Ya había sesión?** Borra la carpeta de tu sesión (por defecto `session/session-client-one`, o el valor de `SESSION_NAME`) y reinicia para forzar un QR nuevo.
+- **¿El QR salió y expiró?** El bot imprime un QR nuevo cada vez que WhatsApp lo regenera; si la terminal se quedó sin QR, reinicia el bot.
+- **¿El puerto de WhatsApp quedó libre?** Cierra otra instancia del bot (WhatsApp solo permite un vínculo a la vez).
 
 ### `Sesión cerrada desde WhatsApp`
 El vínculo se eliminó desde el teléfono o la sesión expiró. El bot lo detecta, borra la sesión local y genera un QR nuevo al reconectar. Si no vuelve a aparecer, reinicia el bot con `npm start`.
