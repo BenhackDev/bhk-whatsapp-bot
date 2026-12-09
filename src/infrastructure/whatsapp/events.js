@@ -170,7 +170,12 @@ function wireEvents(sock, callbacks, adapter) {
                 callbacks.onAuthFailure?.(`WhatsApp rechazó la conexión (código ${statusCode}). Se borrará la sesión y se pedirá un QR nuevo.`);
                 adapter.onSessionInvalid?.();
             } else {
-                callbacks.onDisconnect?.(statusCode);
+                // El código y el mensaje se muestran al usuario: sin ellos era
+                // imposible saber por qué el bot no llegaba a mostrar el QR.
+                callbacks.onDisconnect?.({
+                    statusCode,
+                    message: lastDisconnect?.error?.message
+                });
                 adapter.scheduleReconnect();
             }
         }

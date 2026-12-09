@@ -27,6 +27,17 @@ El comando `.ia`, `.img` e `.img-ia` no funcionarán sin la clave.
   npm start
   ```
   Escanea el QR nuevo: el bot es el número con el que escaneas.
+- **Comprueba la versión instalada.** `npm install` dice "up to date" si la copia local sigue con la versión vieja (`7.0.0-rc14`). Debe imprimir `7.0.0`:
+  ```bash
+  node -e "console.log(require('@whiskeysockets/baileys/package.json').version)"
+  ```
+- **¿`git pull` falla con "local changes would be overwritten"?** Los cambios locales de `package.json` y `package-lock.json` salen de `npm install`; descártalos y vuelve a traer el código:
+  ```bash
+  git checkout -- package.json package-lock.json
+  git pull
+  npm install
+  ```
+- **Mira el código de cierre.** El bot ahora imprime el código en el aviso, por ejemplo `Desconectado de WhatsApp (código 405)`. Para ver el motivo completo usa `LOG_LEVEL=debug npm start`.
 - **¿Ya había sesión?** Borra la carpeta de tu sesión (por defecto `session/session-client-one`, o el valor de `SESSION_NAME`) y reinicia para forzar un QR nuevo.
 - **¿El QR salió y expiró?** El bot imprime un QR nuevo cada vez que WhatsApp lo regenera; si la terminal se quedó sin QR, reinicia el bot.
 - **¿El puerto de WhatsApp quedó libre?** Cierra otra instancia del bot (WhatsApp solo permite un vínculo a la vez).
