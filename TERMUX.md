@@ -236,6 +236,30 @@ npm start
 
 ## 12. Solución de errores
 
+### 🚨 Arreglo rápido: «Desconectado de WhatsApp» y no sale el QR
+
+Tu copia tiene Baileys `7.0.0-rc14`. WhatsApp rechaza esa versión. Copia este bloque completo y pégalo en Termux:
+
+```bash
+cd ~/bhk-whatsapp-bot
+git checkout -- package.json package-lock.json
+git pull
+npm install
+node -e "console.log(require('@whiskeysockets/baileys/package.json').version)"
+rm -rf session
+npm start
+```
+
+El comando debe imprimir `7.0.0`. Si sigue en `7.0.0-rc14` o `git pull` falla, usa este comando único:
+
+```bash
+cd ~/bhk-whatsapp-bot && npm install @whiskeysockets/baileys@7.0.0 && rm -rf session && npm start
+```
+
+Luego escanea el QR: WhatsApp > Menú > Dispositivos vinculados > Vincular dispositivo.
+
+### Tabla de errores
+
 | Error | Causa | Solución |
 |---|---|---|
 | `ECONNREFUSED` o errores de red | Sin conexión estable | Repite `pkg install` / `npm install` |

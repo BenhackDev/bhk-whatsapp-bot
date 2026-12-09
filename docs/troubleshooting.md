@@ -1,5 +1,42 @@
 # 🩹 Troubleshooting — Solución de problemas
 
+## 🚨 El bot dice «Desconectado de WhatsApp» y el QR no aparece
+
+**Causa:** tu copia tiene Baileys `7.0.0-rc14`. WhatsApp rechaza esa versión y el bot se reconecta sin mostrar el QR. La versión correcta es `7.0.0`.
+
+**Termux** — copia este bloque completo y pégalo en Termux:
+
+```bash
+cd ~/bhk-whatsapp-bot
+git checkout -- package.json package-lock.json
+git pull
+npm install
+node -e "console.log(require('@whiskeysockets/baileys/package.json').version)"
+rm -rf session
+npm start
+```
+
+El comando `node -e ...` debe imprimir `7.0.0`. Si imprime `7.0.0-rc14`, la instalación no cambió: ejecuta el bloque corto de abajo.
+
+**Si `git pull` falla o la versión sigue igual** — un solo comando:
+
+```bash
+cd ~/bhk-whatsapp-bot && npm install @whiskeysockets/baileys@7.0.0 && rm -rf session && npm start
+```
+
+**Windows** (PowerShell) — copia este bloque completo:
+
+```powershell
+cd $HOME\bhk-whatsapp-bot
+git checkout -- package.json package-lock.json
+git pull
+npm install
+Remove-Item -Recurse -Force session -ErrorAction SilentlyContinue
+npm start
+```
+
+Cuando aparezca el QR, escanéalo con WhatsApp > Menú > Dispositivos vinculados > Vincular dispositivo. El bot es el número con el que escaneas.
+
 ## Errores de arranque
 
 ### `SyntaxError` al iniciar
