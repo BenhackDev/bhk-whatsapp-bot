@@ -214,10 +214,22 @@ if ! npm run check; then
 fi
 
 # --- 8. Opcionales --------------------------------------------------------
+if ! command -v yt-dlp >/dev/null 2>&1 && [ "$ES_TERMUX" -eq 1 ]; then
+    info "Instalando yt-dlp (.tiktok y .yt)"
+    instalar_paquete python-yt-dlp
+    if ! command -v yt-dlp >/dev/null 2>&1; then
+        instalar_paquete python-pip
+    fi
+    if ! command -v yt-dlp >/dev/null 2>&1 && command -v pip >/dev/null 2>&1; then
+        pip install -U yt-dlp >/dev/null 2>&1 || \
+            pip install -U --break-system-packages yt-dlp >/dev/null 2>&1 || true
+    fi
+fi
+
 if command -v yt-dlp >/dev/null 2>&1; then
-    hecho "yt-dlp disponible (.tiktok y .yt)"
+    hecho "yt-dlp $(yt-dlp --version 2>/dev/null | head -1) disponible (.tiktok y .yt)"
 else
-    aviso "yt-dlp no está instalado: .tiktok y .yt no funcionarán (pip install yt-dlp)"
+    aviso "yt-dlp no está instalado: .tiktok y .yt no funcionarán (pkg install python-yt-dlp)"
 fi
 
 # --- 9. Arrancar ----------------------------------------------------------

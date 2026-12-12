@@ -266,6 +266,8 @@ Luego escanea el QR: WhatsApp > Menú > Dispositivos vinculados > Vincular dispo
 | La terminal muestra `Base de datos No disponible` en el resumen | Node sin `node:sqlite` o `data/` sin permisos | Comprueba `node --version` (22.5+; 24+ recomendado) y la ruta `DB_FILE`. Para el detalle técnico usa `LOG_LEVEL=debug` |
 | `bash: schema.sql: No such file or directory` | Clon desactualizado (falta `schema.sql`) | `git pull origin main` (sección 11) y repite la importación |
 | Pantalla del QR se ve cortada | Terminal pequeña | Rota el teléfono a horizontal o reduce el tamaño de letra |
+| `Unknown signal 31` al instalar ffmpeg | El binario estático usa glibc y Android lo bloquea | `pkg install -y ffmpeg` (el instalador ya lo intenta primero); si falla, `bash scripts/install-ffmpeg-termux.sh` |
+| `The program pip is not installed` | Falta el paquete de Python | `pkg install -y python-yt-dlp` (instala yt-dlp y deja `.tiktok`/`.yt` funcionando) |
 | `Termux` se cierra al instalar | Memoria insuficiente | Cierra apps en segundo plano |
 | El bot responde `El paquete está corrompido` | npm cache | `npm cache clean --force && npm install` |
 | `ffmpeg: not found` | ffmpeg no instalado | `bash scripts/install-ffmpeg-termux.sh` |

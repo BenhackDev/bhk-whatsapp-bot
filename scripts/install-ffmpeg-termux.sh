@@ -47,6 +47,46 @@ if [ ! -d "$DESTINO" ]; then
     exit 1
 fi
 
+# --- 1b. Primero el paquete de Termux --------------------------------------
+# El binario estático de johnvansickle usa glibc. Android 12 o superior lo mata
+# con "Unknown signal 31" (SIGSYS): el sistema bloquea llamadas al sistema que
+# bionic no usa. Por eso se intenta primero el paquete de Termux y el estático
+# queda como reserva.
+intentar_pkg() {
+    command -v pkg >/dev/null 2>&1 || return 1
+    mkdir -p "${TERMUX__CACHE_DIR:-/data/data/com.termux/cache}/apt/archives/partial" 2>/dev/null || true
+    pkg install -y ffmpeg >/dev/null 2>&1 || return 1
+    command -v ffmpeg >/dev/null 2>&1 || return 1
+    ffmpeg -version >/dev/null 2>&1 || return 1
+    return 0
+}
+
+ffmpeg_ok() {
+    command -v ffmpeg >/dev/null 2>&1 && ffmpeg -version >/dev/null 2>&1
+}
+
+verificar_con_el_bot() {
+    info "Verificando con el bot"
+    cd "$ROOT"
+    node scripts/check-ffmpeg.js
+    printf '\n✔ Listo. Prueba un .sts sin reiniciar el bot: la detección se repite en cada uso.\n'
+}
+
+if ffmpeg_ok; then
+    info "ffmpeg ya funciona"
+    hecho "$(ffmpeg -version 2>&1 | head -1)"
+    verificar_con_el_bot
+    exit 0
+fi
+
+info "Instalando ffmpeg con pkg (paquete de Termux)"
+if intentar_pkg; then
+    hecho "$(ffmpeg -version 2>&1 | head -1)"
+    verificar_con_el_bot
+    exit 0
+fi
+hecho "pkg no lo instaló; usando el binario estático de reserva"
+
 # --- 2. Herramientas necesarias --------------------------------------------
 info "Comprobando herramientas"
 for herramienta in tar md5sum; do
@@ -135,19 +175,21 @@ fi
 # --- 6. Comprobar que el binario se ejecuta -------------------------------
 info "Ejecutando el binario instalado"
 if ! "$DESTINO/ffmpeg" -version > "$TMP/version.txt" 2>&1; then
-    error "Se instaló pero no se ejecuta:"
+    error "El binario estático no se ejecuta en este Android:"
     sed -n '1,5p' "$TMP/version.txt" >&2 || true
     echo "" >&2
-    echo "  Plan B (caché de apt fuera de la carpeta que Android borra):" >&2
-    echo "    mkdir -p ~/aptcache/partial" >&2
-    echo "    apt-get -o Dir::Cache::archives=\$HOME/aptcache install -y ffmpeg" >&2
+    echo "  Probando el paquete de Termux otra vez:" >&2
+    if intentar_pkg; then
+        hecho "$(ffmpeg -version 2>&1 | head -1)"
+        verificar_con_el_bot
+        printf '\n✔ ffmpeg quedó instalado con pkg.\n'
+        exit 0
+    fi
+    echo "  Tampoco funcionó 'pkg install -y ffmpeg'. Reintenta:" >&2
+    echo "    pkg update && pkg install -y ffmpeg" >&2
     exit 1
 fi
 hecho "$(head -1 "$TMP/version.txt")"
 
 # --- 7. Confirmar con el diagnóstico del bot ------------------------------
-info "Verificando con el bot"
-cd "$ROOT"
-node scripts/check-ffmpeg.js
-
-printf '\n✔ Listo. Prueba un .sts sin reiniciar el bot: la detección se repite en cada uso.\n'
+verificar_con_el_bot
