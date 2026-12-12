@@ -238,22 +238,19 @@ npm start
 
 ### 🚨 Arreglo rápido: «Desconectado de WhatsApp» y no sale el QR
 
-Tu copia tiene Baileys `7.0.0-rc14`. WhatsApp rechaza esa versión. Copia este bloque completo y pégalo en Termux:
+Tu copia tiene Baileys `7.0.0-rc14`. WhatsApp rechaza esa versión. Copia estos dos comandos y pégalos en Termux:
 
 ```bash
 cd ~/bhk-whatsapp-bot
-git checkout -- package.json package-lock.json
-git pull
-npm install
-node -e "console.log(require('@whiskeysockets/baileys/package.json').version)"
-rm -rf session
-npm start
+git pull && bash scripts/fix-termux.sh
 ```
 
-El comando debe imprimir `7.0.0`. Si sigue en `7.0.0-rc14` o `git pull` falla, usa este comando único:
+El script arregla todo de una vez: código nuevo, Baileys `7.0.0`, ffmpeg, yt-dlp, sesión vieja y arranque. Al final debe imprimir `Baileys 7.0.0`.
+
+Si `git pull` falla por cambios locales, ejecuta primero:
 
 ```bash
-cd ~/bhk-whatsapp-bot && npm install @whiskeysockets/baileys@7.0.0 && rm -rf session && npm start
+cd ~/bhk-whatsapp-bot && git checkout -- package.json package-lock.json && git pull && bash scripts/fix-termux.sh
 ```
 
 Luego escanea el QR: WhatsApp > Menú > Dispositivos vinculados > Vincular dispositivo.

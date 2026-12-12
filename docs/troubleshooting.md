@@ -4,7 +4,21 @@
 
 **Causa:** tu copia tiene Baileys `7.0.0-rc14`. WhatsApp rechaza esa versión y el bot se reconecta sin mostrar el QR. La versión correcta es `7.0.0`.
 
-**Termux** — copia este bloque completo y pégalo en Termux:
+**Termux** — copia estos dos comandos y pégalos en Termux. El script arregla todo: código nuevo, Baileys 7.0.0, ffmpeg, yt-dlp, sesión vieja y arranque.
+
+```bash
+cd ~/bhk-whatsapp-bot
+git pull && bash scripts/fix-termux.sh
+```
+
+Si `git pull` falla por cambios locales, salta ese paso:
+
+```bash
+cd ~/bhk-whatsapp-bot
+git checkout -- package.json package-lock.json && git pull && bash scripts/fix-termux.sh
+```
+
+<details><summary>Pasos manuales, uno por uno</summary>
 
 ```bash
 cd ~/bhk-whatsapp-bot
@@ -15,6 +29,7 @@ node -e "console.log(require('@whiskeysockets/baileys/package.json').version)"
 rm -rf session
 npm start
 ```
+</details>
 
 El comando `node -e ...` debe imprimir `7.0.0`. Si imprime `7.0.0-rc14`, la instalación no cambió: ejecuta el bloque corto de abajo.
 
@@ -22,6 +37,12 @@ El comando `node -e ...` debe imprimir `7.0.0`. Si imprime `7.0.0-rc14`, la inst
 
 ```bash
 cd ~/bhk-whatsapp-bot && npm install @whiskeysockets/baileys@7.0.0 && rm -rf session && npm start
+```
+
+**ffmpeg avisa `Unknown signal 31`** — el binario estático no corre en Android nuevo. El script ya prueba `pkg install -y ffmpeg` primero. Si lo haces a mano:
+
+```bash
+pkg install -y ffmpeg python-yt-dlp
 ```
 
 **Windows** (PowerShell) — copia este bloque completo:
