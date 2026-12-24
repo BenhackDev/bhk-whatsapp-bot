@@ -38,13 +38,14 @@
 
 <div align="center">
 
-**Mira la guía de instalación paso a paso en YouTube 👇**
+**Elige tu método de instalación en YouTube 👇**
 
-### 🎥 Instala tu BOT de WhatsApp en ANDROID (Termux) SIN ROOT 2026
-
-[![Instala tu BOT de WhatsApp en ANDROID (Termux) SIN ROOT 2026](https://img.youtube.com/vi/WSd8CuQr4aw/maxresdefault.jpg)](https://youtu.be/WSd8CuQr4aw)
-
-🔗 **https://youtu.be/WSd8CuQr4aw**
+| ⚡ Método rápido | 📱 Termux 2026 | ✅ Método estándar |
+|:---:|:---:|:---:|
+| [![Instala tu BOT de WhatsApp con STICKERS DE AUDIO (MÉTODO RÁPIDO)](https://img.youtube.com/vi/sJfgkggwkgA/maxresdefault.jpg)](https://youtu.be/sJfgkggwkgA) | [![Instala tu BOT de WhatsApp con STICKERS DE AUDIO (Termux 2026)](https://img.youtube.com/vi/S-sF20WlnHM/maxresdefault.jpg)](https://youtu.be/S-sF20WlnHM) | [![Instala tu BOT de WhatsApp en ANDROID (Termux) SIN ROOT 2026](https://img.youtube.com/vi/WSd8CuQr4aw/maxresdefault.jpg)](https://youtu.be/WSd8CuQr4aw) |
+| **[⚡ Instala tu BOT de WhatsApp con STICKERS DE AUDIO (MÉTODO RÁPIDO)](https://youtu.be/sJfgkggwkgA)** | **[📱 Instala tu BOT de WhatsApp con STICKERS DE AUDIO (Termux 2026)](https://youtu.be/S-sF20WlnHM)** | **[✅ Instala tu BOT de WhatsApp en ANDROID (Termux) SIN ROOT 2026](https://youtu.be/WSd8CuQr4aw)** |
+| El más rápido y automatizado: lo instala con un script. | El más completo: explica todo paso a paso. | El método estándar: funciona en ambos casos. |
+| 🔗 https://youtu.be/sJfgkggwkgA | 🔗 https://youtu.be/S-sF20WlnHM | 🔗 https://youtu.be/WSd8CuQr4aw |
 
 </div>
 
