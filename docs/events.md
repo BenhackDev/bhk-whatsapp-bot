@@ -14,12 +14,16 @@ Los eventos conectan el bot con el **puerto de WhatsApp** (`src/infrastructure/w
 
 ## Vinculación por código (pairing code)
 
-Si `PAIRING_NUMBER` está definido en `.env` y la sesión aún no está vinculada,
-el adaptador (`src/infrastructure/whatsapp/adapter.js`) llama a
-`sock.requestPairingCode(PAIRING_NUMBER)` cuando el socket ya está abierto y
-muestra el código de 8 caracteres en la terminal en vez del QR. El evento
-`onQR` no se dispara en ese caso. Con `PAIRING_NUMBER` vacío, el flujo es el
-de siempre: código QR.
+Si la sesión aún no está vinculada, `src/infrastructure/whatsapp/pairing.js`
+decide cómo vincular (una sola vez por proceso):
+
+1. Si `PAIRING_NUMBER` está en `.env` y es válido, se usa ese número.
+2. Si no, se pregunta en la terminal: número con código de país o Enter para QR.
+3. Sin terminal interactiva (nohup, pm2, docker), se usa el QR.
+
+Con número, el adaptador (`adapter.js`) llama a `sock.requestPairingCode(numero)`
+cuando el socket ya está abierto y muestra el código de 8 caracteres en vez del
+QR: el evento `onQR` no se dispara. Con QR, el flujo es el de siempre.
 
 ## Contrato del mensaje
 

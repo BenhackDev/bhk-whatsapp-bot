@@ -35,7 +35,7 @@ La voz de ElevenLabs está fijada en el código (`VOICE_ID` en `src/commands/voi
 Sí: cambia `SESSION_NAME` en `.env` (cada nombre = sesión independiente). Para dos bots simultáneos, duplica el proyecto en otra carpeta.
 
 **¿Puedo vincular el bot con un código en vez de QR?**
-Sí: define `PAIRING_NUMBER` en `.env` con tu número (solo dígitos, con código de país, por ejemplo `521234567890`). El bot imprimirá un código de 8 caracteres; escríbelo en WhatsApp → Dispositivos vinculados → Vincular con número de teléfono. Si lo dejas vacío, sigue saliendo el QR.
+Sí: al arrancar sin sesión, el bot pregunta en la terminal. Escribe tu número (solo dígitos, con código de país, por ejemplo `521234567890`) o pulsa Enter para usar el QR. Si no quieres que pregunte, define `PAIRING_NUMBER` en `.env`. Con número, el bot imprime un código de 8 caracteres; escríbelo en WhatsApp → Dispositivos vinculados → Vincular con número de teléfono.
 
 ## Comandos
 

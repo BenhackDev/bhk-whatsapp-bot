@@ -181,19 +181,26 @@ Espera a que aparezca el **código QR** en pantalla:
 
 ### 🔑 Vincular con código (sin QR)
 
-Si no quieres escanear el QR, agrega tu número a `.env` (solo dígitos, con código de país, sin `+` ni espacios):
+La primera vez (sin sesión) el bot pregunta en la terminal:
+
+```
+🔑 ¿Vincular con código? Escribe tu número con código de país (solo dígitos) o pulsa Enter para usar el QR:
+```
+
+- **Enter** → aparece el QR de siempre.
+- **Tu número** (solo dígitos, con código de país, sin `+` ni espacios; ej. `521234567890`) → el bot pide el código y lo muestra en pantalla (`🔑 CÓDIGO DE VINCULACIÓN: XXXX...`):
+
+  1. Abre **WhatsApp** → **Dispositivos vinculados** → **Vincular con número de teléfono**
+  2. Escribe el código de 8 caracteres que muestra la terminal
+  3. Espera a que el bot diga que está listo
+
+Si no quieres que pregunte, fija el número en `.env`:
 
 ```bash
 PAIRING_NUMBER=521234567890
 ```
 
-Al arrancar, el bot pide el código de vinculación y lo muestra en pantalla (`🔑 CÓDIGO DE VINCULACIÓN: XXXX...`):
-
-1. Abre **WhatsApp** → **Dispositivos vinculados** → **Vincular con número de teléfono**
-2. Escribe el código de 8 caracteres que muestra la terminal
-3. Espera a que el bot diga que está listo
-
-Si `PAIRING_NUMBER` está vacío, el bot muestra el QR de siempre.
+En segundo plano (sin terminal interactiva, por ejemplo `nohup` o pm2) el bot no pregunta y usa el QR.
 
 ## 10. Mantener el bot activo (sin cerrar sesión)
 

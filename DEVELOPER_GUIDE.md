@@ -65,7 +65,7 @@ Detalles clave:
 
 - **`createWhatsAppClient()`** (`src/infrastructure/whatsapp/client.js`): puerto propio del proyecto. **Ningún archivo fuera de `src/infrastructure/whatsapp/` importa Baileys** — la lógica del bot solo conoce esta interfaz (`connect`, `sendText`, `sendMedia`, `getGroupMetadata`, `onMessage`, `onReady`, `onQR`, `onDisconnect`, `onAuthFailure`).
 - **`SESSION_NAME`**: cada nombre genera una carpeta distinta en `session/`, es decir, una sesión/QR independiente.
-- **`PAIRING_NUMBER`**: si tiene un número (solo dígitos, con código de país), el adaptador vincula con `sock.requestPairingCode()` y muestra un código de 8 caracteres en vez del QR. Vacío = QR.
+- **`PAIRING_NUMBER`**: si tiene un número (solo dígitos, con código de país), el adaptador vincula con `sock.requestPairingCode()` y muestra un código de 8 caracteres en vez del QR. Vacío = el bot pregunta en la terminal (Enter = QR; sin terminal interactiva = QR).
 - **Sin navegador**: la sesión se guarda como archivos JSON en `session/` (auth multi-file de Baileys). No necesita Chrome, Chromium ni Puppeteer.
 - **Reconexión automática**: el adaptador reconecta con backoff (1s → 30s) al caer la conexión; si la sesión se cierra desde el teléfono, borra la sesión y genera un QR nuevo.
 - **Base de datos**: `initializeDatabase()` abre `data/bhk.db` y usa `CREATE TABLE IF NOT EXISTS` — si la base no está disponible, **el bot continúa** (degradación elegante).

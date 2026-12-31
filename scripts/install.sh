@@ -234,7 +234,7 @@ fi
 
 # --- 9. Arrancar ----------------------------------------------------------
 if [ "$ARRANCAR" -eq 1 ]; then
-    printf '\n▶ Arrancando el bot. Escanea el QR con WhatsApp → Dispositivos vinculados.\n'
+    printf '\n▶ Arrancando el bot. Sigue las instrucciones de la terminal (código o QR).\n'
     printf '  (Ctrl+C para detenerlo)\n\n'
     exec npm start
 fi

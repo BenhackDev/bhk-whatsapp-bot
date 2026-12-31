@@ -4,7 +4,6 @@ const {
     getContentType
 } = require('@whiskeysockets/baileys');
 const { BotMedia } = require('./media');
-const { PAIRING_NUMBER } = require('../../config/constants');
 const { parseCommand } = require('../../utils/commandParser');
 const { tieneFlujoPendiente } = require('../../commands/registro');
 const logger = require('../../utils/logger');
@@ -168,8 +167,7 @@ function wireEvents(sock, callbacks, adapter) {
             } else if (SESION_INVALIDA.has(statusCode)) {
                 // 405/500/411: sesión local inservible. Se borra y se reconecta
                 // para que salga un QR nuevo sin reiniciar el bot.
-                const nuevaVinculacion = PAIRING_NUMBER ? 'un código de vinculación nuevo' : 'un QR nuevo';
-                callbacks.onAuthFailure?.(`WhatsApp rechazó la conexión (código ${statusCode}). Se borrará la sesión y se pedirá ${nuevaVinculacion}.`);
+                callbacks.onAuthFailure?.(`WhatsApp rechazó la conexión (código ${statusCode}). Se borrará la sesión y se pedirá una vinculación nueva.`);
                 adapter.onSessionInvalid?.();
             } else {
                 // El código y el mensaje se muestran al usuario: sin ellos era

@@ -349,7 +349,7 @@ Toda la configuración vive en el archivo `.env` (ver [.env.example](.env.exampl
 | `PREFIX_LIST` | ❌ | Prefijos de comandos separados por coma (ej. `.,#` para usar `.` y `#`) | `.` |
 | `SELF_CHAT` | ❌ | `true`: el bot también ejecuta los comandos que escribes desde la **misma cuenta del bot** (funciona en privado, grupos y en "Mensajes contigo") | `true` |
 | `SESSION_NAME` | ❌ | Nombre de la carpeta de sesión | `session-client-one` |
-| `PAIRING_NUMBER` | ❌ | Número (solo dígitos, con código de país) para vincular con un código de 8 caracteres en vez de QR | — |
+| `PAIRING_NUMBER` | ❌ | Número (solo dígitos, con código de país) para vincular con código de 8 caracteres sin preguntar. Vacío: al arrancar sin sesión el bot pregunta en la terminal (Enter = QR) | — |
 | `DB_FILE` | ❌ | Archivo de la base local SQLite | `data/bhk.db` |
 | `ACCESO` | ❌ | `activado`: solo números y grupos activados · `abierto`: responde a cualquiera | `activado` |
 | `OWNER_NUMBER` | ❌ | Números con permisos de administración (separados por coma) | — |
@@ -532,7 +532,7 @@ Hay un **nivel gratuito** que es suficiente para uso personal. Si lo superas, el
 Sí: cambia `SESSION_NAME` en `.env` (crea una sesión y QR independientes). Para ejecutar dos bots a la vez, duplica el proyecto en otra carpeta.
 
 **¿Puedo vincular el bot con un código en vez de QR?**
-Sí. Pon tu número en `PAIRING_NUMBER` del `.env` (solo dígitos, con código de país: `521234567890`). El bot imprime un código de 8 caracteres en la terminal; escríbelo en WhatsApp → *Dispositivos vinculados → Vincular con número de teléfono*. Si dejas `PAIRING_NUMBER` vacío, sigue saliendo el QR.
+Sí. Al arrancar sin sesión, el bot pregunta en la terminal: escribe tu número (solo dígitos, con código de país: `521234567890`) o pulsa **Enter** para usar el QR. Con número, el bot imprime un código de 8 caracteres; escríbelo en WhatsApp → *Dispositivos vinculados → Vincular con número de teléfono*. Si no quieres que pregunte, define `PAIRING_NUMBER` en `.env`.
 
 **¿Se puede usar en Termux (Android)?**
 Sí. Sigue la guía completa en [TERMUX.md](TERMUX.md).
