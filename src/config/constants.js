@@ -1,5 +1,7 @@
 const PREFIXES = (process.env.PREFIX_LIST || '.').split(',');
 const SESSION_NAME = process.env.SESSION_NAME || 'session-client-one';
+/** Número para vincular con código (solo dígitos); vacío = QR. */
+const PAIRING_NUMBER = (process.env.PAIRING_NUMBER || '').replace(/\D/g, '');
 const SELF_CHAT = process.env.SELF_CHAT !== 'false';
 
 /**
@@ -23,6 +25,7 @@ const CLAVE_ACTIVACION = (process.env.ACTIVATION_CODE || '').trim();
 module.exports = {
     PREFIXES,
     SESSION_NAME,
+    PAIRING_NUMBER,
     SELF_CHAT,
     ACCESO,
     OWNER_NUMBERS,

@@ -179,6 +179,22 @@ Espera a que aparezca el **código QR** en pantalla:
 
 🎉 **¡El bot está corriendo en tu teléfono!**
 
+### 🔑 Vincular con código (sin QR)
+
+Si no quieres escanear el QR, agrega tu número a `.env` (solo dígitos, con código de país, sin `+` ni espacios):
+
+```bash
+PAIRING_NUMBER=521234567890
+```
+
+Al arrancar, el bot pide el código de vinculación y lo muestra en pantalla (`🔑 CÓDIGO DE VINCULACIÓN: XXXX...`):
+
+1. Abre **WhatsApp** → **Dispositivos vinculados** → **Vincular con número de teléfono**
+2. Escribe el código de 8 caracteres que muestra la terminal
+3. Espera a que el bot diga que está listo
+
+Si `PAIRING_NUMBER` está vacío, el bot muestra el QR de siempre.
+
 ## 10. Mantener el bot activo (sin cerrar sesión)
 
 Termux se cierra cuando bloqueas el teléfono o si la app se cierra. Soluciones:

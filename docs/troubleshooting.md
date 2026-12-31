@@ -98,6 +98,7 @@ El comando `.ia`, `.img` e `.img-ia` no funcionarán sin la clave.
 - **Mira el código de cierre.** El bot ahora imprime el código en el aviso, por ejemplo `Desconectado de WhatsApp (código 405)`. Para ver el motivo completo usa `LOG_LEVEL=debug npm start`.
 - **¿Ya había sesión?** Borra la carpeta de tu sesión (por defecto `session/session-client-one`, o el valor de `SESSION_NAME`) y reinicia para forzar un QR nuevo.
 - **¿El QR salió y expiró?** El bot imprime un QR nuevo cada vez que WhatsApp lo regenera; si la terminal se quedó sin QR, reinicia el bot.
+- **¿Usas `PAIRING_NUMBER`?** Con esa variable el bot no muestra QR: imprime `🔑 CÓDIGO DE VINCULACIÓN` en la terminal. Si no aparece, revisa que el número tenga código de país y solo dígitos (sin `+`, espacios ni guiones), por ejemplo `521234567890`.
 - **¿El puerto de WhatsApp quedó libre?** Cierra otra instancia del bot (WhatsApp solo permite un vínculo a la vez).
 
 ### `Sesión cerrada desde WhatsApp`

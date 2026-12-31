@@ -6,11 +6,20 @@ Los eventos conectan el bot con el **puerto de WhatsApp** (`src/infrastructure/w
 
 | Método del puerto | Archivo | Comportamiento |
 |---|---|---|
-| `onQR` | `qr.js` | Imprime cada QR nuevo en consola (WhatsApp lo regenera cada ~20 s) |
+| `onQR` | `qr.js` | Imprime cada QR nuevo en consola (WhatsApp lo regenera cada ~20 s). Con `PAIRING_NUMBER` no se usa: el adaptador pide y muestra el código de vinculación |
 | `onReady` | `auth.js` + `ready.js` | Logs de autenticación correcta y "bot listo" |
 | `onAuthFailure` | `auth.js` | Log de fallo de autenticación (sesión cerrada) |
 | `onMessage` | `message.js` | Pipeline principal: parsea y enruta mensajes |
 | `onDisconnect` | `disconnected.js` | Log de desconexión |
+
+## Vinculación por código (pairing code)
+
+Si `PAIRING_NUMBER` está definido en `.env` y la sesión aún no está vinculada,
+el adaptador (`src/infrastructure/whatsapp/adapter.js`) llama a
+`sock.requestPairingCode(PAIRING_NUMBER)` cuando el socket ya está abierto y
+muestra el código de 8 caracteres en la terminal en vez del QR. El evento
+`onQR` no se dispara en ese caso. Con `PAIRING_NUMBER` vacío, el flujo es el
+de siempre: código QR.
 
 ## Contrato del mensaje
 

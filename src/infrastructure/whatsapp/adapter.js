@@ -1,6 +1,7 @@
 const { default: makeWASocket } = require('@whiskeysockets/baileys');
 const { loadSession, clearSession } = require('./session');
 const { wireEvents, normalizeJid } = require('./events');
+const { PAIRING_NUMBER } = require('../../config/constants');
 const logger = require('../../utils/logger');
 
 const BASE_RECONNECT_DELAY = 1000;
@@ -55,6 +56,7 @@ class BaileysAdapter {
 
     async connect() {
         const { state, saveCreds } = await loadSession();
+        const usaCodigo = PAIRING_NUMBER.length > 0 && !state.creds?.registered;
 
         this.sock = makeWASocket({
             auth: state,
@@ -66,7 +68,47 @@ class BaileysAdapter {
         });
 
         this.sock.ev.on('creds.update', saveCreds);
-        wireEvents(this.sock, this.callbacks, this);
+        if (usaCodigo) {
+            // Con PAIRING_NUMBER no se muestra el QR: se pide el código de
+            // vinculación y se imprime en su lugar.
+            this.solicitarCodigoVinculacion();
+            wireEvents(this.sock, { ...this.callbacks, onQR: undefined }, this);
+        } else {
+            wireEvents(this.sock, this.callbacks, this);
+        }
+    }
+
+    /**
+     * Vincula con código (WhatsApp > Dispositivos vinculados > Vincular con
+     * número de teléfono). Se pide al recibir el primer QR de Baileys porque
+     * en ese momento el socket ya está abierto y puede enviar el nodo.
+     */
+    solicitarCodigoVinculacion() {
+        const sock = this.sock;
+        let pedido = false;
+
+        const pedir = async () => {
+            if (pedido || this.sock !== sock) return;
+            pedido = true;
+            try {
+                const codigo = await sock.requestPairingCode(PAIRING_NUMBER);
+                logger.info('🔑 Esperando vinculación con código...');
+                logger.raw('');
+                logger.raw(`🔑 CÓDIGO DE VINCULACIÓN: ${codigo}`);
+                logger.raw('');
+                logger.raw(`📞 Número: +${PAIRING_NUMBER}`);
+                logger.raw('⚠️  Abre WhatsApp > Dispositivos vinculados > Vincular con número de teléfono');
+                logger.raw('   Escribe el código de 8 caracteres y espera la vinculación.');
+                logger.raw('');
+            } catch (e) {
+                pedido = false;
+                logger.warn('[BOT] No se pudo pedir el código de vinculación:', e.message);
+            }
+        };
+
+        sock.ev.on('connection.update', (update) => {
+            if (update.qr) pedir();
+        });
     }
 
     async disconnect() {
@@ -107,7 +149,9 @@ class BaileysAdapter {
         } catch (e) {
             logger.warn('[BOT] No se pudo limpiar la sesión:', e.message);
         }
-        logger.warn('[BOT] Reinicia el bot (node bhk-bot.js) y escanea un nuevo código QR.');
+        logger.warn(PAIRING_NUMBER
+            ? '[BOT] Reinicia el bot (node bhk-bot.js) para pedir un nuevo código de vinculación.'
+            : '[BOT] Reinicia el bot (node bhk-bot.js) y escanea un nuevo código QR.');
     }
 
     /**
@@ -117,7 +161,9 @@ class BaileysAdapter {
     onSessionInvalid() {
         try {
             clearSession();
-            logger.warn('[BOT] 🗑️ Sesión local inválida eliminada; se pedirá un QR nuevo.');
+            logger.warn(PAIRING_NUMBER
+                ? '[BOT] 🗑️ Sesión local inválida eliminada; se pedirá un código de vinculación nuevo.'
+                : '[BOT] 🗑️ Sesión local inválida eliminada; se pedirá un QR nuevo.');
         } catch (e) {
             logger.warn('[BOT] No se pudo limpiar la sesión:', e.message);
         }
