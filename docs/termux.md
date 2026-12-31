@@ -22,8 +22,16 @@ cp .env.example .env
 nano .env            # pon tu GEMINI_API_KEY
 
 # 4. Ejecutar
-npm start            # escanea el QR
+npm start            # tu número (código) o Enter (QR)
 ```
+
+## Vincular con código o QR
+
+Al arrancar sin sesión, el bot pregunta en la terminal: escribe tu número con
+código de país (solo dígitos, ej. `521234567890`) para recibir un código de 8
+caracteres, o pulsa **Enter** para usar el QR. Si no quieres que pregunte,
+define `PAIRING_NUMBER` en `.env`. En segundo plano (`nohup` sin tmux) el bot
+no puede preguntar y usa el QR.
 
 ## Base de datos local (SQLite)
 
@@ -46,7 +54,7 @@ Node 24+ basta `npm start`.
 - **Sin navegador**: el bot usa Baileys — no hace falta Chromium ni Puppeteer
 - **Mantener el proceso vivo:** `tmux` o `nohup` (Android mata procesos en segundo plano)
 - **Actualizar:** `git pull origin main && npm install`
-- **Borrar sesión:** `rm -rf session/*` y vuelve a escanear
+- **Borrar sesión:** `rm -rf session/*` y vuelve a vincular (código o QR)
 
 ## Errores comunes en Termux
 

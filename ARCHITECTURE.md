@@ -46,7 +46,7 @@ package.json               → dependencias y scripts (start, dev, check)
 
 src/
 ├── config/
-│   ├── constants.js       → PREFIXES, SESSION_NAME, ACCESO, OWNER_NUMBER
+│   ├── constants.js       → PREFIXES, SESSION_NAME, PAIRING_NUMBER, ACCESO, OWNER_NUMBER
 │   └── database.js        → SQLite local (data/bhk.db) + initializeDatabase() (crea tablas)
 ├── infrastructure/
 │   └── whatsapp/          → 🔌 CAPA DE INFRAESTRUCTURA: ÚNICO lugar que conoce Baileys
@@ -54,6 +54,7 @@ src/
 │       ├── adapter.js     →   implementación con Baileys (sin navegador, reconexión automática)
 │       ├── events.js      →   traducción de eventos Baileys → callbacks del puerto
 │       ├── session.js     →   sesión multi-file (session/<SESSION_NAME>)
+│       ├── pairing.js     →   vinculación: pregunta código o QR (PAIRING_NUMBER)
 │       └── media.js       →   BotMedia (value object de media del proyecto)
 ├── commands/              → UN ARCHIVO POR COMANDO
 │   ├── index.js           → routeCommand(): enrutador switch

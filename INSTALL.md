@@ -141,7 +141,7 @@ nano .env                      # agrega tu GEMINI_API_KEY
 npm start
 ```
 
-> 🌐 **Servidores sin pantalla (VPS):** no hay problema — el bot imprime el QR en la terminal (no necesita ventana ni navegador). Puedes copiar la carpeta `session/` a otro servidor para mantener la sesión vinculada.
+> 🌐 **Servidores sin pantalla (VPS):** no hay problema — el bot imprime el QR en la terminal (no necesita ventana ni navegador). Puedes copiar la carpeta `session/` a otro servidor para mantener la sesión vinculada. Si el servidor no tiene terminal interactiva, usa el QR; para vincular con **código**, define `PAIRING_NUMBER` en `.env`.
 
 ---
 
@@ -196,7 +196,7 @@ cd bhk-whatsapp-bot
 bash scripts/install.sh
 ```
 
-El script instala Node.js si falta, ejecuta `npm install --allow-git=all` (necesario para `libsignal`), crea `.env` desde `.env.example` (sin sobrescribir uno existente), instala ffmpeg estático y ejecuta `check-ffmpeg.js`, verifica la sintaxis y arranca el bot para escanear el QR.
+El script instala Node.js si falta, ejecuta `npm install --allow-git=all` (necesario para `libsignal`), crea `.env` desde `.env.example` (sin sobrescribir uno existente), instala ffmpeg estático y ejecuta `check-ffmpeg.js`, verifica la sintaxis y arranca el bot (pregunta si quieres vincular con código o QR).
 
 Para **solo instalar sin arrancar** (y configurar antes):
 
@@ -232,6 +232,8 @@ Tras `npm start` deberías ver una terminal limpia y profesional:
 ```
 
 Escanea el QR con tu WhatsApp: **Menú → Dispositivos vinculados → Vincular dispositivo**.
+
+Si aún no hay sesión, antes del QR el bot pregunta en la terminal: escribe tu número con código de país (solo dígitos, ej. `521234567890`) para recibir un **código de 8 caracteres** (**Vincular con número de teléfono**), o pulsa **Enter** para usar el QR. Para que no pregunte, define `PAIRING_NUMBER` en `.env`.
 
 Cuando conecta:
 
@@ -269,7 +271,7 @@ npm start
 |---|---|---|
 | Windows | `ffmpeg no se reconoce` | Agregar ffmpeg al PATH y reiniciar terminal |
 | Windows | `yt-dlp no está instalado` | `pip install -U yt-dlp` o binario en el PATH |
-| Linux | QR no aparece en VPS | El QR se imprime en la terminal; copia `session/` a tu PC y escanéalo |
+| Linux | QR no aparece en VPS | El QR se imprime en la terminal; copia `session/` a tu PC y escanéalo, o define `PAIRING_NUMBER` en `.env` para vincular con código |
 | macOS | `qrcode-terminal` bloqueado por Gatekeeper | Es npm, no requiere permisos especiales |
 
 ¿Algo no funciona? Revisa [docs/troubleshooting.md](docs/troubleshooting.md) o abre un issue en el repositorio.

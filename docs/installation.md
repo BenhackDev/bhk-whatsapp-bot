@@ -19,8 +19,21 @@ npm install
 cp .env.example .env   # luego edita .env y pon tu GEMINI_API_KEY
 
 # 4. Ejecutar
-npm start              # escanea el QR con tu WhatsApp
+npm start              # tu número (código) o Enter (QR)
 ```
+
+## Vincular WhatsApp (QR o código)
+
+Al arrancar sin sesión, el bot pregunta en la terminal:
+
+```
+🔑 ¿Vincular con código? Escribe tu número con código de país (solo dígitos) o pulsa Enter para usar el QR:
+```
+
+- **Enter** → se muestra el QR: WhatsApp → Dispositivos vinculados → Vincular dispositivo.
+- **Tu número** (solo dígitos, con código de país; ej. `521234567890`) → el bot imprime un código de 8 caracteres: WhatsApp → Dispositivos vinculados → Vincular con número de teléfono.
+
+Para que no pregunte, pon `PAIRING_NUMBER=521234567890` en `.env`. En segundo plano (sin terminal interactiva, como `nohup` o pm2) usa el QR.
 
 ## Requisitos
 

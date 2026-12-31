@@ -71,7 +71,7 @@ Guía completa: [TERMUX.md](../TERMUX.md#11-mantener-el-bot-activo)
 
 ## Notas para VPS sin pantalla
 
-- El QR se imprime en la **terminal** (sin navegador ni ventana): basta con ejecutar `npm start`
+- El QR se imprime en la **terminal** (sin navegador ni ventana): basta con ejecutar `npm start`. Si no hay terminal interactiva (`pm2`, `nohup`), el bot usa el QR; para vincular con **código**, define `PAIRING_NUMBER` en `.env` (ese número recibe un código de 8 caracteres)
 - Para mantener la sesión vinculada entre servidores, **copia la carpeta `session/`** (contiene los archivos JSON de autenticación)
 - La reconexión automática (backoff 1s → 30s) viene incluida en el adaptador; el bot no se cae por cortes de red
 
